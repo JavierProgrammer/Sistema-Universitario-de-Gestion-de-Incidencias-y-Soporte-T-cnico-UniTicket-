@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String          @id @default(uuid())
+  name            String
+  email           String          @unique
+  password        String
+  role            String          @default("USUARIO") // ADMIN, TECNICO, USUARIO
+  department      String?
+  avatar          String?
+  ticketsCreated  Ticket[]        @relation("TicketAuthor")
+  ticketsAssigned Ticket[]        @relation("TicketAssignee")
+  specialistCategories Category[] @relation("CategorySpecialist")
+  comments        TicketComment[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+}
+
+model Category {
+  id                String   @id @default(uuid())
+  name              String   @unique
+  description       String?
+  icon              String?
+  defaultAssigneeId String?
+  defaultAssignee   User?    @relation("CategorySpecialist", fields: [defaultAssigneeId], references: [id])
+  tickets           Ticket[]
+  createdAt         DateTime @default(now())
+}
+
+model Ticket {
+  id             String          @id @default(uuid())
+  ticketNumber   String          @unique
+  title          String
+  description    String
+  priority       String          @default("MEDIA") // BAJA, MEDIA, ALTA, CRITICA
+  status         String          @default("ABIERTO") // ABIERTO, ASIGNADO, EN_PROCESO, EN_ESPERA, RESUELTO, CERRADO
+  
+  categoryId     String
+  category       Category        @relation(fields: [categoryId], references: [id])
+  
+  authorId       String
+  author         User            @relation("TicketAuthor", fields: [authorId], references: [id])
+  
+  assignedToId   String?
+  assignedTo     User?           @relation("TicketAssignee", fields: [assignedToId], references: [id])
+  
+  solutionNotes  String?
+  comments       TicketComment[]
+  
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  resolvedAt     DateTime?
+}
+
+model TicketComment {
+  id         String   @id @default(uuid())
+  ticketId   String
+  ticket     Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  message    String
+  isInternal Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
