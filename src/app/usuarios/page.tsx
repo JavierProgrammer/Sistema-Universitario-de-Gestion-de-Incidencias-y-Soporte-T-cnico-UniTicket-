@@ -433,7 +433,7 @@ export default function UsersDirectoryPage() {
         </>
       )}
 
-      {/* MODAL ADMINISTRATIVO PARA CREAR Y AUTORIZAR CUENTAS (SOLO ADMIN) */}
+      {/* Modal de creacion de cuentas disponible solo para el administrador */}
       {isAdmin && showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">

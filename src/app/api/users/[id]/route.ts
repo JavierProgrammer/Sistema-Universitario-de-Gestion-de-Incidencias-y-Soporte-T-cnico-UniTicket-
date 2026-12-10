@@ -4,10 +4,7 @@ import { getCurrentUserFromCookie } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
-/**
- * Actualización administrativa de rol o área de un usuario.
- * Autorizado EXCLUSIVAMENTE para usuarios autenticados con rol ADMIN.
- */
+// Actualiza el rol o departamento de un usuario (solo permitido para ADMIN)
 export async function PATCH(
   request: NextRequest,
   { params }: { params: { id: string } }
@@ -50,12 +47,12 @@ export async function PATCH(
       }
       dataToUpdate.role = role;
 
-      // Sincronizar automáticamente la ubicación oficial de TI si no se especifica otra manualmente
+      // Actualiza automaticamente la ubicacion oficial de TI segun el rol asignado
       if (typeof department !== 'string' || !department.trim()) {
         if (role === 'ADMIN') {
-          dataToUpdate.department = 'Sótano 3 — Jefatura y Administración TI';
+          dataToUpdate.department = 'Sótano 3 - Jefatura y Administración TI';
         } else if (role === 'TECNICO') {
-          dataToUpdate.department = 'Sótano 1 — Soporte Técnico TI';
+          dataToUpdate.department = 'Sótano 1 - Soporte Técnico TI';
         } else if (
           targetUser.department?.includes('Sótano 1') ||
           targetUser.department?.includes('Sótano 3')

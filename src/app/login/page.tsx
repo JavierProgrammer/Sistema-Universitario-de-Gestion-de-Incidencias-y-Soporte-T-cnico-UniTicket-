@@ -123,7 +123,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Cuentas de Acceso Rápido para el Hospital */}
+        {/* Accesos rapidos para probar cada rol en entorno local */}
         <div className="bg-slate-100/90 rounded-xl border border-slate-200 p-4 space-y-2.5">
           <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
@@ -136,23 +136,23 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => handleQuickFill('admin@hospital.org')}
-              className="px-2 py-1.5 bg-white hover:bg-purple-50 hover:border-purple-300 border border-slate-200 rounded-lg text-[11px] font-semibold text-purple-700 transition shadow-sm text-center"
+              className="px-2 py-1.5 bg-white hover:bg-purple-50 hover:border-purple-300 border border-slate-200 rounded-lg text-[11px] font-semibold text-purple-700 transition shadow-sm text-center cursor-pointer"
             >
-              👑 Admin TI
+              Admin TI
             </button>
             <button
               type="button"
               onClick={() => handleQuickFill('carlos.tecnico@hospital.org')}
-              className="px-2 py-1.5 bg-white hover:bg-blue-50 hover:border-blue-300 border border-slate-200 rounded-lg text-[11px] font-semibold text-blue-700 transition shadow-sm text-center"
+              className="px-2 py-1.5 bg-white hover:bg-blue-50 hover:border-blue-300 border border-slate-200 rounded-lg text-[11px] font-semibold text-blue-700 transition shadow-sm text-center cursor-pointer"
             >
-              🔧 Técnico TI
+              Técnico TI
             </button>
             <button
               type="button"
               onClick={() => handleQuickFill('maria.medica@hospital.org')}
-              className="px-2 py-1.5 bg-white hover:bg-emerald-50 hover:border-emerald-300 border border-slate-200 rounded-lg text-[11px] font-semibold text-emerald-700 transition shadow-sm text-center"
+              className="px-2 py-1.5 bg-white hover:bg-emerald-50 hover:border-emerald-300 border border-slate-200 rounded-lg text-[11px] font-semibold text-emerald-700 transition shadow-sm text-center cursor-pointer"
             >
-              🏥 Clínico
+              Personal Clínico
             </button>
           </div>
         </div>

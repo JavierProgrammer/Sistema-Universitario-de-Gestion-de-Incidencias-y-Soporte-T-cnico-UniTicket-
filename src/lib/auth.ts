@@ -5,18 +5,14 @@ import { prisma } from './prisma';
 const SECRET_KEY = process.env.SESSION_SECRET || 'mediticket_hospital_system_super_secret_key_2026';
 export const AUTH_COOKIE_NAME = 'auth_session';
 
-/**
- * Hashea una contraseña usando scrypt nativo de Node.js
- */
+// Genera el hash de contrasena con scrypt y salt aleatorio
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');
   const derivedKey = crypto.scryptSync(password, salt, 64);
   return `${salt}:${derivedKey.toString('hex')}`;
 }
 
-/**
- * Verifica una contraseña contra su hash guardado
- */
+// Compara una contrasena ingresada contra el hash almacenado en la base de datos
 export function verifyPassword(password: string, storedHash: string): boolean {
   try {
     // Si la contraseña era de texto plano antigua (ej: del seed '123')
@@ -33,9 +29,7 @@ export function verifyPassword(password: string, storedHash: string): boolean {
   }
 }
 
-/**
- * Genera un token firmado con HMAC para la sesión
- */
+// Crea un token de sesion firmado con HMAC valido por 7 dias
 export function createSessionToken(userId: string): string {
   const expiresAt = Date.now() + 1000 * 60 * 60 * 24 * 7; // 7 días
   const data = JSON.stringify({ userId, expiresAt });
@@ -48,9 +42,7 @@ export function createSessionToken(userId: string): string {
   return `${base64Data}.${signature}`;
 }
 
-/**
- * Valida el token firmado y extrae el userId
- */
+// Valida la firma y vigencia del token y devuelve el id del usuario
 export function verifySessionToken(token: string): string | null {
   try {
     const [base64Data, signature] = token.split('.');
@@ -78,9 +70,7 @@ export function verifySessionToken(token: string): string | null {
   }
 }
 
-/**
- * Obtiene el usuario autenticado actual a partir de las cookies de la petición
- */
+// Lee la cookie auth_session y consulta al usuario activo en SQLite
 export async function getCurrentUserFromCookie() {
   try {
     const cookieStore = cookies();

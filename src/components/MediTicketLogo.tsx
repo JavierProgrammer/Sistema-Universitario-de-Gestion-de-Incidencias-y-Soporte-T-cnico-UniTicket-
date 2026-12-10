@@ -9,6 +9,7 @@ interface MediTicketLogoProps {
   className?: string;
 }
 
+// Icono SVG con cruz medica y check de confirmacion
 export function MediTicketIcon({ className = 'w-8 h-8' }: { className?: string }) {
   return (
     <svg
@@ -18,52 +19,12 @@ export function MediTicketIcon({ className = 'w-8 h-8' }: { className?: string }
       className={className}
       aria-label="MediTicket Logo"
     >
-      {/* Isotipo MediTicket: Cruz médica institucional con Checkmark integrado */}
-      <defs>
-        <linearGradient id="mediticketBlue" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#0284c7" />
-          <stop offset="100%" stopColor="#0055b3" />
-        </linearGradient>
-        <linearGradient id="mediticketTeal" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#10b981" />
-          <stop offset="100%" stopColor="#059669" />
-        </linearGradient>
-      </defs>
-
-      {/* Fondo redondeado tipo insignia hospitalaria */}
-      <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#mediticketBlue)" />
-
-      {/* Cruz médica estilizada en blanco */}
+      <rect x="4" y="4" width="56" height="56" rx="14" fill="#0284c7" />
+      <rect x="27" y="13" width="10" height="34" rx="2" fill="#ffffff" />
+      <rect x="15" y="25" width="34" height="10" rx="2" fill="#ffffff" />
+      <circle cx="46" cy="46" r="11" fill="#059669" stroke="#ffffff" strokeWidth="2.5" />
       <path
-        d="M 27 14
-           C 27 12.895 27.895 12 29 12
-           L 35 12
-           C 36.105 12 37 12.895 37 14
-           L 37 25
-           L 48 25
-           C 49.105 25 50 25.895 50 27
-           L 50 33
-           C 50 34.105 49.105 35 48 35
-           L 37 35
-           L 37 46
-           C 37 47.105 36.105 48 35 48
-           L 29 48
-           C 27.895 48 27 47.105 27 46
-           L 27 35
-           L 16 35
-           C 14.895 35 14 34.105 14 33
-           L 14 27
-           C 14 25.895 14.895 25 16 25
-           L 27 25
-           Z"
-        fill="#ffffff"
-        fillOpacity="0.95"
-      />
-
-      {/* Sello Checkmark verde clínico en esquina inferior derecha */}
-      <circle cx="46" cy="46" r="11" fill="url(#mediticketTeal)" stroke="#ffffff" strokeWidth="2.5" />
-      <path
-        d="M 41 46.2 L 44.3 49.5 L 51.2 42.5"
+        d="M41 46 L44.5 49.5 L51 42.5"
         stroke="#ffffff"
         strokeWidth="3"
         strokeLinecap="round"
@@ -73,6 +34,7 @@ export function MediTicketIcon({ className = 'w-8 h-8' }: { className?: string }
   );
 }
 
+// Logotipo completo reutilizable para tema oscuro (sidebar) o claro (login y boleta)
 export function MediTicketLogo({
   theme = 'dark',
   size = 'md',

@@ -85,12 +85,12 @@ export function Sidebar() {
 
   return (
     <aside className="w-64 bg-slate-900 text-slate-200 min-h-screen flex flex-col border-r border-slate-800 shrink-0 print:hidden">
-      {/* Brand / Logo MediTicket */}
+      {/* Logo principal */}
       <div className="p-5 border-b border-slate-800 flex items-center">
         <MediTicketLogo theme="dark" size="md" />
       </div>
 
-      {/* Perfil del Usuario Real Autenticado */}
+      {/* Datos del usuario en sesion y boton de salida */}
       <div className="p-4 mx-3 my-4 bg-slate-800/80 rounded-xl border border-slate-700/60 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -125,7 +125,6 @@ export function Sidebar() {
           </p>
         </div>
 
-        {/* Botón de Cerrar Sesión */}
         <button
           onClick={() => logout()}
           className="w-full flex items-center justify-center gap-2 py-1.5 px-3 bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-800/50 rounded-lg text-xs font-semibold transition cursor-pointer"
@@ -135,7 +134,7 @@ export function Sidebar() {
         </button>
       </div>
 
-      {/* Navigation Links Filtrados por Rol */}
+      {/* Enlaces de navegacion filtrados por rol */}
       <nav className="flex-1 px-3 space-y-1">
         {navItems.map((item) => {
           const isActive = pathname === item.href;

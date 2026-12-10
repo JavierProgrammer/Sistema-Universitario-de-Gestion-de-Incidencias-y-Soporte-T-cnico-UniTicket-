@@ -127,19 +127,19 @@ export async function PATCH(
       },
     });
 
-    // Registrar cambios en el historial de comentarios
+    // Registra en el historial los cambios realizados sobre el ticket
     if (logMessages.length > 0 && updatedByUserId) {
       await prisma.ticketComment.create({
         data: {
           ticketId: id,
           userId: updatedByUserId,
-          message: `🔄 Actualización: ${logMessages.join(' ')}`,
+          message: `Actualización: ${logMessages.join(' ')}`,
           isInternal: false,
         },
       });
     }
 
-    // Enviar notificación por correo si cambió el estado (en silencio / en segundo plano)
+    // Envia notificacion en segundo plano si cambio el estado
     if (status && status !== currentTicket.status) {
       (async () => {
         try {
@@ -158,7 +158,7 @@ export async function PATCH(
             recipientName: updatedTicket.author.name,
           });
         } catch (emailErr) {
-          console.error('Aviso silencioso: No se pudo enviar el correo de actualización:', emailErr);
+          console.error('Error al enviar correo de actualizacion:', emailErr);
         }
       })();
     }

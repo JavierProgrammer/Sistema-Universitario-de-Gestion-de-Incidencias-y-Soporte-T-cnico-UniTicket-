@@ -282,7 +282,7 @@ export default function TicketDetailPage() {
 
           <div className="hidden print:block text-right text-xs text-slate-500">
             <p className="font-bold text-slate-900 text-sm">Ficha Técnica de Incidencia</p>
-            <p>MediTicket • Soporte TI Hospitalario</p>
+            <p>MediTicket - Soporte TI Hospitalario</p>
           </div>
         </div>
 
@@ -464,10 +464,10 @@ export default function TicketDetailPage() {
                 )}
               </div>
 
-              {/* A quién va dirigido (Asignación de Técnico en Sótano 1) */}
+              {/* Asignacion de tecnico en Sotano 1 con boton rapido para tomar el caso */}
               <div className="space-y-2">
                 <label className="block text-xs font-semibold text-slate-600">
-                  Técnico a cargo (Soporte TI — Sótano 1):
+                  Técnico a cargo (Soporte TI - Sótano 1):
                 </label>
                 {currentUser?.role === 'ADMIN' || currentUser?.role === 'TECNICO' ? (
                   <>
@@ -493,7 +493,7 @@ export default function TicketDetailPage() {
                       <option value="">Sin asignar (Cola de Sótano 1)</option>
                       {technicians.map((t) => (
                         <option key={t.id} value={t.id}>
-                          {t.name} ({t.department || 'Sótano 1 — Soporte Técnico TI'})
+                          {t.name} ({t.department || 'Sótano 1 - Soporte Técnico TI'})
                         </option>
                       ))}
                     </select>
@@ -563,14 +563,12 @@ export default function TicketDetailPage() {
           </div>
         </div>
       </div>
-      {/* ========================================================================= */}
-      {/* BOLETA OFICIAL IMPRIMIBLE: ÚNICO ELEMENTO QUE APARECE EN EL PDF / IMPRESIÓN */}
-      {/* ========================================================================= */}
+      {/* Boleta aislada que se muestra unicamente al imprimir o exportar a PDF */}
       <div className="hidden print:block w-full">
         <TicketVoucher ticket={ticket} />
       </div>
 
-      {/* MODAL DE VISTA PREVIA DEL COMPROBANTE OFICIAL */}
+      {/* Modal de vista previa del comprobante */}
       {showPreviewModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm print:hidden">
           <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">

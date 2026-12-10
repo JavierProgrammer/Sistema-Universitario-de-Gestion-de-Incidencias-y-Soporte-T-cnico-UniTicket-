@@ -3,6 +3,7 @@ const crypto = require('crypto');
 
 const prisma = new PrismaClient();
 
+// Genera el hash de contrasena usando scrypt con salt aleatorio
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
   const derivedKey = crypto.scryptSync(password, salt, 64);
@@ -10,9 +11,9 @@ function hashPassword(password) {
 }
 
 async function main() {
-  console.log('🌱 Inicializando datos de prueba para el sistema hospitalario MediTicket...');
+  console.log('Cargando datos iniciales en la base de datos...');
 
-  // Limpiar base de datos
+  // Limpia las tablas respetando el orden de llaves foraneas
   await prisma.ticketComment.deleteMany({});
   await prisma.ticket.deleteMany({});
   await prisma.category.deleteMany({});
@@ -20,14 +21,14 @@ async function main() {
 
   const defaultHashedPassword = hashPassword('123');
 
-  // 1. Crear Usuarios de prueba hospitalarios (2 áreas oficiales de TI: Sótano 3 Admin y Sótano 1 Soporte Técnico)
+  // Usuarios iniciales: Jefatura TI en Sotano 3, tecnicos en Sotano 1 y solicitantes de areas clinicas
   const admin = await prisma.user.create({
     data: {
       name: 'Ing. Roberto Silva (Admin)',
       email: 'admin@hospital.org',
       password: defaultHashedPassword,
       role: 'ADMIN',
-      department: 'Sótano 3 — Jefatura y Administración TI',
+      department: 'Sótano 3 - Jefatura y Administración TI',
     },
   });
 
@@ -37,7 +38,7 @@ async function main() {
       email: 'carlos.tecnico@hospital.org',
       password: defaultHashedPassword,
       role: 'TECNICO',
-      department: 'Sótano 1 — Soporte Técnico TI',
+      department: 'Sótano 1 - Soporte Técnico TI',
     },
   });
 
@@ -47,7 +48,7 @@ async function main() {
       email: 'ana.tecnico@hospital.org',
       password: defaultHashedPassword,
       role: 'TECNICO',
-      department: 'Sótano 1 — Soporte Técnico TI',
+      department: 'Sótano 1 - Soporte Técnico TI',
     },
   });
 
@@ -71,7 +72,7 @@ async function main() {
     },
   });
 
-  // 2. Crear Categorías de Incidencias Informáticas Hospitalarias (atendidas equitativamente desde Sótano 1)
+  // Categorias de soporte informatico del hospital
   const catHardware = await prisma.category.create({
     data: {
       name: 'Computadoras y Monitores',
@@ -117,7 +118,7 @@ async function main() {
     },
   });
 
-  const catAccesos = await prisma.category.create({
+  await prisma.category.create({
     data: {
       name: 'Cuentas y Accesos Clínicos',
       description: 'Restablecimiento de contraseñas, desbloqueo de usuarios, permisos de sistemas o correo hospitalario',
@@ -126,7 +127,7 @@ async function main() {
     },
   });
 
-  // 3. Crear Tickets de prueba hospitalarios realistas con variedad de estados y prioridades
+  // Tickets de ejemplo para pruebas de estados y prioridades
   const t1 = await prisma.ticket.create({
     data: {
       ticketNumber: 'TCK-1001',
@@ -140,7 +141,7 @@ async function main() {
     },
   });
 
-  const t2 = await prisma.ticket.create({
+  await prisma.ticket.create({
     data: {
       ticketNumber: 'TCK-1002',
       title: 'Punto de acceso / repetidor Wi-Fi sin señal en pasillo de Urgencias',
@@ -153,7 +154,7 @@ async function main() {
     },
   });
 
-  const t3 = await prisma.ticket.create({
+  await prisma.ticket.create({
     data: {
       ticketNumber: 'TCK-1003',
       title: 'Aviso de activación de Windows y mouse sin responder en Consultorio 4',
@@ -166,7 +167,7 @@ async function main() {
     },
   });
 
-  const t4 = await prisma.ticket.create({
+  await prisma.ticket.create({
     data: {
       ticketNumber: 'TCK-1004',
       title: 'Impresora de brazaletes y teclado dañado en Admisión',
@@ -181,7 +182,7 @@ async function main() {
     },
   });
 
-  const t5 = await prisma.ticket.create({
+  await prisma.ticket.create({
     data: {
       ticketNumber: 'TCK-1005',
       title: 'Teléfono interno sin tono en Estación de Enfermería - UCI',
@@ -194,7 +195,7 @@ async function main() {
     },
   });
 
-  // 4. Comentarios y notas de seguimiento
+  // Comentarios iniciales de seguimiento
   await prisma.ticketComment.create({
     data: {
       ticketId: t1.id,
@@ -213,12 +214,12 @@ async function main() {
     },
   });
 
-  console.log('✅ Base de datos hospitalaria inicializada exitosamente (6 categorías y 5 tickets de ejemplo).');
+  console.log('Seed completado correctamente (5 usuarios, 6 categorias, 5 tickets).');
 }
 
 main()
   .catch((e) => {
-    console.error('❌ Error en el seed:', e);
+    console.error('Error al ejecutar el seed:', e);
     process.exit(1);
   })
   .finally(async () => {

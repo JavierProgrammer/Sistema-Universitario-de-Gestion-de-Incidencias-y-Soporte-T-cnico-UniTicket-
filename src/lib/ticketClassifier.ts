@@ -17,9 +17,7 @@ interface CategoryRule {
   quickTip: string;
 }
 
-/**
- * Normaliza texto en español: minúsculas y sin acentos/tildes para tolerar escritura rápida.
- */
+// Quita tildes y pasa a minusculas para comparar palabras clave sin depender de ortografia exacta
 function normalizeText(input: string): string {
   return input
     .toLowerCase()
@@ -232,10 +230,7 @@ function findCategoryForRule(rule: CategoryRule, categories: Category[]): Catego
   });
 }
 
-/**
- * Clasificador local en tiempo real basado en reglas ponderadas y palabras clave.
- * Funciona 100% offline en < 5ms.
- */
+// Analiza el titulo y la descripcion para sugerir categoria, prioridad y un consejo de revision previa
 export function classifyTicketInput(
   title: string,
   description: string,

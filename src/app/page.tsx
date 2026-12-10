@@ -110,9 +110,7 @@ export default function DashboardPage() {
     );
   }
 
-  // ==========================================
-  // VISTA 1: PORTAL PARA PERSONAL CLÍNICO / SOLICITANTE
-  // ==========================================
+  // Vista del portal para personal del hospital (solicitantes)
   if (isClinicalUser) {
     const activeTickets = myTickets.filter(
       (t) => t.status !== 'RESUELTO' && t.status !== 'CERRADO'
@@ -145,7 +143,7 @@ export default function DashboardPage() {
                 {hospitalAlerts[0].description}
               </p>
               <p className="text-[11px] text-amber-100 font-medium pt-1">
-                Estado: <strong>{hospitalAlerts[0].status}</strong> • Técnico a cargo:{' '}
+                Estado: <strong>{hospitalAlerts[0].status}</strong> | Técnico a cargo:{' '}
                 <strong>{hospitalAlerts[0].assignedTo?.name || 'Equipo Central de Redes y Sistemas'}</strong>
               </p>
             </div>
@@ -347,9 +345,7 @@ export default function DashboardPage() {
     );
   }
 
-  // ========================================================
-  // VISTA 2: PANEL DE CONTROL GERENCIAL (ADMIN Y TÉCNICO)
-  // ========================================================
+  // Vista del panel de control para administradores y tecnicos de TI
   const summary = stats?.summary || {
     total: 0,
     open: 0,
@@ -381,7 +377,7 @@ export default function DashboardPage() {
               {hospitalAlerts[0].description}
             </p>
             <p className="text-[11px] text-amber-100 font-medium pt-1">
-              Estado actual: <strong>{hospitalAlerts[0].status}</strong> • Técnico asignado:{' '}
+              Estado actual: <strong>{hospitalAlerts[0].status}</strong> | Técnico asignado:{' '}
               <strong>{hospitalAlerts[0].assignedTo?.name || 'Equipo Central de Redes'}</strong>
             </p>
           </div>
@@ -590,7 +586,7 @@ export default function DashboardPage() {
                         {ticket.title}
                       </p>
                       <p className="text-xs text-slate-400">
-                        Por {ticket.author.name} • {ticket.author.department || 'General'}
+                        Por {ticket.author.name} | {ticket.author.department || 'General'}
                       </p>
                     </td>
                     <td className="px-5 py-3.5 text-xs text-slate-600">

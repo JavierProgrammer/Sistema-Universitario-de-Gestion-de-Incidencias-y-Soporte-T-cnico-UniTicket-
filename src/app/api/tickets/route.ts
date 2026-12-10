@@ -4,6 +4,7 @@ import { TicketPriority, TicketStatus } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
+// Lista tickets aplicando filtros de consulta y control de acceso por rol
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
@@ -16,24 +17,16 @@ export async function GET(request: NextRequest) {
 
     const whereClause: any = {};
 
-    if (status) {
-      whereClause.status = status;
-    }
-    if (priority) {
-      whereClause.priority = priority;
-    }
-    if (categoryId) {
-      whereClause.categoryId = categoryId;
-    }
-    if (assignedToId) {
-      whereClause.assignedToId = assignedToId;
-    }
+    if (status) whereClause.status = status;
+    if (priority) whereClause.priority = priority;
+    if (categoryId) whereClause.categoryId = categoryId;
+    if (assignedToId) whereClause.assignedToId = assignedToId;
+
     const { getCurrentUserFromCookie } = await import('@/lib/auth');
     const currentUser = await getCurrentUserFromCookie();
 
+    // Un solicitante (USUARIO) solo ve sus propios tickets y las alertas generales del hospital
     if (currentUser?.role === 'USUARIO') {
-      // Regla RBAC backend: el personal clínico/hospitalario ve sus propios tickets
-      // Y TAMBIÉN las alertas generales del hospital (emitidas por el Admin)
       whereClause.OR = [
         { authorId: currentUser.id },
         { title: { contains: '[ALERTA HOSPITAL]' } },
@@ -41,6 +34,8 @@ export async function GET(request: NextRequest) {
     } else if (authorId) {
       whereClause.authorId = authorId;
     }
+
+    // Si hay busqueda por texto, se combina con AND para no sobreescribir el filtro por rol
     if (search) {
       const searchOR = [
         { ticketNumber: { contains: search } },
@@ -48,7 +43,6 @@ export async function GET(request: NextRequest) {
         { description: { contains: search } },
       ];
       if (whereClause.OR) {
-        // Ya existe un OR de RBAC (personal hospitalario): combinar con AND para no sobreescribir
         whereClause.AND = [{ OR: whereClause.OR }, { OR: searchOR }];
         delete whereClause.OR;
       } else {
@@ -85,10 +79,10 @@ export async function GET(request: NextRequest) {
   }
 }
 
+// Crea un ticket nuevo y lo asigna manualmente o por balanceo de carga en Sotano 1
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-
     const {
       title,
       description,
@@ -105,10 +99,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // =========================================================
-    // 1. DETERMINAR TÉCNICO ASIGNADO
-    // =========================================================
-
     let finalAssignedToId =
       typeof assignedToId === 'string' && assignedToId.trim() !== ''
         ? assignedToId.trim()
@@ -118,10 +108,7 @@ export async function POST(request: NextRequest) {
     let autoAssignedActiveCount = 0;
     let isAutoAssigned = false;
 
-    // =========================================================
-    // 2. SI HAY ASIGNACIÓN MANUAL, VALIDARLA Y RESPETARLA
-    // =========================================================
-
+    // Si se eligio un tecnico manualmente, se valida que tenga rol TECNICO
     if (finalAssignedToId) {
       const manualTechnician = await prisma.user.findFirst({
         where: {
@@ -132,70 +119,45 @@ export async function POST(request: NextRequest) {
 
       if (!manualTechnician) {
         return NextResponse.json(
-          {
-            error: 'El usuario seleccionado no es un técnico válido',
-          },
+          { error: 'El usuario seleccionado no es un técnico válido' },
           { status: 400 }
         );
       }
     }
 
-    // =========================================================
-    // 3. SI NO HAY TÉCNICO MANUAL, BALANCEO EQUITATIVO EN SÓTANO 1
-    // =========================================================
-
+    // Si no hubo asignacion manual, se asigna al tecnico de Sotano 1 con menos tickets activos
     if (!finalAssignedToId) {
       const category = await prisma.category.findUnique({
-        where: {
-          id: categoryId,
-        },
+        where: { id: categoryId },
       });
 
       if (!category) {
         return NextResponse.json(
-          {
-            error: 'La categoría seleccionada no existe',
-          },
+          { error: 'La categoría seleccionada no existe' },
           { status: 400 }
         );
       }
 
-      // Buscar todos los técnicos de Soporte Técnico (Sótano 1) con su carga activa actual
       const technicians = await prisma.user.findMany({
-        where: {
-          role: 'TECNICO',
-        },
+        where: { role: 'TECNICO' },
         include: {
           ticketsAssigned: {
             where: {
               status: {
-                in: [
-                  'ABIERTO',
-                  'ASIGNADO',
-                  'EN_PROCESO',
-                  'EN_ESPERA',
-                ],
+                in: ['ABIERTO', 'ASIGNADO', 'EN_PROCESO', 'EN_ESPERA'],
               },
             },
-            select: {
-              id: true,
-            },
+            select: { id: true },
           },
         },
-        orderBy: {
-          name: 'asc',
-        },
+        orderBy: { name: 'asc' },
       });
 
-      // Asignar equitativamente al técnico de Sótano 1 con menor cantidad de tickets activos
       if (technicians.length > 0) {
-        const leastBusyTechnician = technicians.reduce(
-          (previous, current) => {
-            return current.ticketsAssigned.length <
-              previous.ticketsAssigned.length
-              ? current
-              : previous;
-          }
+        const leastBusyTechnician = technicians.reduce((previous, current) =>
+          current.ticketsAssigned.length < previous.ticketsAssigned.length
+            ? current
+            : previous
         );
 
         finalAssignedToId = leastBusyTechnician.id;
@@ -205,17 +167,9 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // =========================================================
-    // 7. GENERAR NÚMERO DE TICKET
-    // =========================================================
-
+    // Genera el correlativo del ticket (TCK-1001, TCK-1002, ...)
     const count = await prisma.ticket.count();
-
     const ticketNumber = `TCK-${1001 + count}`;
-
-    // =========================================================
-    // 8. CREAR TICKET
-    // =========================================================
 
     const newTicket = await prisma.ticket.create({
       data: {
@@ -235,43 +189,29 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // =========================================================
-    // 9. COMENTARIO INICIAL
-    // =========================================================
-
+    // Registra el evento inicial en la linea de tiempo del ticket
     await prisma.ticketComment.create({
       data: {
         ticketId: newTicket.id,
         userId: authorId,
-        message:
-          'Incidencia creada en el sistema de soporte técnico.',
+        message: 'Incidencia creada en el sistema de soporte técnico.',
         isInternal: false,
       },
     });
 
-    // =========================================================
-    // 10. COMENTARIO DE ASIGNACIÓN AUTOMÁTICA
-    // =========================================================
-
-    if (
-      isAutoAssigned &&
-      autoAssignedTechName &&
-      finalAssignedToId
-    ) {
+    // Si fue asignado por balanceo de carga, deja constancia en el historial
+    if (isAutoAssigned && autoAssignedTechName && finalAssignedToId) {
       await prisma.ticketComment.create({
         data: {
           ticketId: newTicket.id,
           userId: finalAssignedToId,
-          message: `🤖 Balanceo equitativo (Sótano 1): Incidencia asignada automáticamente a ${autoAssignedTechName} por menor carga activa (${autoAssignedActiveCount} ticket${autoAssignedActiveCount === 1 ? '' : 's'} en curso). Cualquier técnico de Sótano 1 puede tomar el caso si se encuentra libre.`,
+          message: `Asignación automática (Sótano 1): incidencia derivada a ${autoAssignedTechName} por menor carga activa (${autoAssignedActiveCount} ticket${autoAssignedActiveCount === 1 ? '' : 's'} en curso).`,
           isInternal: false,
         },
       });
     }
 
-    // =========================================================
-    // 11. NOTIFICACIONES POR CORREO
-    // =========================================================
-
+    // Despacho de correo en segundo plano para no retrasar la respuesta al usuario
     (async () => {
       try {
         const {
@@ -279,16 +219,9 @@ export async function POST(request: NextRequest) {
           sendBroadcastHospitalAlertEmail,
         } = await import('@/lib/email');
 
-        // -----------------------------------------------------
-        // ALERTA GENERAL DEL HOSPITAL
-        // -----------------------------------------------------
-
         if (newTicket.title.includes('[ALERTA HOSPITAL]')) {
           const allUsers = await prisma.user.findMany({
-            select: {
-              name: true,
-              email: true,
-            },
+            select: { name: true, email: true },
           });
 
           await sendBroadcastHospitalAlertEmail({
@@ -296,59 +229,33 @@ export async function POST(request: NextRequest) {
             title: newTicket.title,
             description: newTicket.description,
             priority: newTicket.priority,
-            categoryName:
-              newTicket.category?.name || 'General',
+            categoryName: newTicket.category?.name || 'General',
             recipients: allUsers,
           });
-        }
-
-        // -----------------------------------------------------
-        // TICKET NORMAL
-        // -----------------------------------------------------
-
-        else {
+        } else {
           await sendTicketCreatedNotification({
             ticketNumber: newTicket.ticketNumber,
             title: newTicket.title,
             description: newTicket.description,
             priority: newTicket.priority,
-            categoryName:
-              newTicket.category?.name || 'General',
-            authorName:
-              newTicket.author?.name || 'Solicitante',
-            authorEmail:
-              newTicket.author?.email || '',
-            assignedToName:
-              newTicket.assignedTo?.name || null,
-            assignedToEmail:
-              newTicket.assignedTo?.email || null,
+            categoryName: newTicket.category?.name || 'General',
+            authorName: newTicket.author?.name || 'Solicitante',
+            authorEmail: newTicket.author?.email || '',
+            assignedToName: newTicket.assignedTo?.name || null,
+            assignedToEmail: newTicket.assignedTo?.email || null,
           });
         }
       } catch (emailErr) {
-        console.error(
-          'Aviso silencioso: Error en el despacho del correo:',
-          emailErr
-        );
+        console.error('Error al procesar notificacion de correo:', emailErr);
       }
     })();
 
-    // =========================================================
-    // 12. RESPUESTA
-    // =========================================================
-
-    return NextResponse.json(newTicket, {
-      status: 201,
-    });
+    return NextResponse.json(newTicket, { status: 201 });
   } catch (error) {
     console.error('Error al crear ticket:', error);
-
     return NextResponse.json(
-      {
-        error: 'Error interno al crear el ticket',
-      },
-      {
-        status: 500,
-      }
+      { error: 'Error interno al crear el ticket' },
+      { status: 500 }
     );
   }
 }

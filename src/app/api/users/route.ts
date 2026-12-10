@@ -30,10 +30,7 @@ export async function GET() {
   }
 }
 
-/**
- * Creación administrativa de cuentas (Personal del Hospital, Técnico TI o Administrador).
- * Autorizado EXCLUSIVAMENTE para usuarios autenticados con rol ADMIN.
- */
+// Crea una cuenta con rol especifico (solo permitido para un ADMIN autenticado)
 export async function POST(request: NextRequest) {
   try {
     const currentUser = await getCurrentUserFromCookie();
@@ -75,9 +72,9 @@ export async function POST(request: NextRequest) {
 
     const defaultDepartmentByRole =
       assignedRole === 'ADMIN'
-        ? 'Sótano 3 — Jefatura y Administración TI'
+        ? 'Sótano 3 - Jefatura y Administración TI'
         : assignedRole === 'TECNICO'
-        ? 'Sótano 1 — Soporte Técnico TI'
+        ? 'Sótano 1 - Soporte Técnico TI'
         : 'Consulta Externa';
 
     const createdUser = await prisma.user.create({

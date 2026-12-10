@@ -103,7 +103,6 @@ export default function RegisterPage() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Nombre Completo */}
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Nombre y Apellido <span className="text-rose-500">*</span>
@@ -121,7 +120,6 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {/* Correo */}
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Correo Electrónico Institucional <span className="text-rose-500">*</span>
@@ -139,7 +137,7 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {/* Selector controlado de Área / Servicio del Hospital */}
+            {/* Lista fija de areas del hospital con opcion personalizada */}
             <div className="space-y-2">
               <label className="block text-xs font-semibold text-slate-700">
                 Servicio / Área del Hospital donde usas tu equipo <span className="text-rose-500">*</span>

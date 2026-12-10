@@ -203,7 +203,7 @@ export default function NewTicketPage() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* SECCIÓN 1: MODALIDAD DE SOLICITUD (PARA TÉCNICOS Y ADMINS) */}
+          {/* Modalidad de registro para tecnicos y administradores (propio o a nombre de otro usuario) */}
           {isStaff ? (
             <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
@@ -256,7 +256,7 @@ export default function NewTicketPage() {
                   >
                     {regularUsers.map((u) => (
                       <option key={u.id} value={u.id}>
-                        {u.name} — {u.department || 'Servicio Clínico'} ({u.email})
+                        {u.name} - {u.department || 'Servicio Clínico'} ({u.email})
                       </option>
                     ))}
                   </select>
@@ -277,7 +277,7 @@ export default function NewTicketPage() {
             </div>
           )}
 
-          {/* SECCIÓN 2: ALERTA GENERAL DEL HOSPITAL (SOLO VISIBLE PARA ADMINISTRADOR) */}
+          {/* Opcion de alerta general del hospital (solo visible para el administrador) */}
           {isAdmin && (
             <div className={`p-4 rounded-xl border transition ${isGlobalAlert ? 'bg-amber-50 border-amber-300 ring-2 ring-amber-400/20' : 'bg-slate-50 border-slate-200'
               }`}>
@@ -337,7 +337,7 @@ export default function NewTicketPage() {
             ></textarea>
           </div>
 
-          {/* PANEL DE ASISTENTE INTELIGENTE POR PALABRAS CLAVE (TIEMPO REAL) */}
+          {/* Sugerencia automatica de categoria y prioridad segun palabras clave */}
           {autoSuggestion && (
             <div className="p-4 rounded-xl bg-gradient-to-br from-sky-50 via-blue-50/60 to-emerald-50/50 border border-sky-200 shadow-sm space-y-3 animate-in fade-in duration-200">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -502,21 +502,20 @@ export default function NewTicketPage() {
             </div>
           </div>
 
-          {/* A QUIÉN VA DIRIGIDO (ASIGNACIÓN AUTOMÁTICA O MANUAL) */}
+          {/* Selector de asignacion de tecnico en Sotano 1 (automatica o manual) */}
           <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2.5">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                 <Bot className="w-4 h-4 text-blue-600" />
                 <span>Asignación de Soporte Técnico (Sótano 1)</span>
               </label>
-              {/* Botón rápido "Asignármelo a mí" para técnicos */}
               {isStaff && (
                 <button
                   type="button"
                   onClick={handleAssignToMe}
                   className="text-[11px] font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-md border border-blue-200 transition flex items-center gap-1 cursor-pointer"
                 >
-                  ⚡ Asignármelo a mí
+                  Asignármelo a mí
                 </button>
               )}
             </div>
@@ -527,16 +526,16 @@ export default function NewTicketPage() {
               className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer font-medium"
             >
               <option value="">
-                🤖 Balanceo Equitativo en Sótano 1{' '}
+                Balanceo automático en Sótano 1{' '}
                 {suggestedTech
                   ? `(Siguiente disponible: ${suggestedTech.name})`
                   : '(Según menor carga de trabajo)'}
               </option>
               {technicians.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.name} — {t.department || 'Sótano 1 — Soporte Técnico TI'}
+                  {t.name} - {t.department || 'Sótano 1 - Soporte Técnico TI'}
                   {t.id === currentUser?.id ? ' (Tú)' : ''}
-                  {t.id === suggestedTech?.id ? ' ★ Menor carga' : ''}
+                  {t.id === suggestedTech?.id ? ' (Menor carga)' : ''}
                 </option>
               ))}
             </select>

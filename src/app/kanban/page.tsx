@@ -82,8 +82,8 @@ export default function KanbanPage() {
     fetchTickets();
   }, []);
 
+  // Actualiza primero en pantalla para respuesta rapida y luego sincroniza con el servidor
   const moveStatus = async (ticket: Ticket, newStatus: TicketStatus) => {
-    // Optimistic update en la UI
     setTickets((prev) =>
       prev.map((t) => (t.id === ticket.id ? { ...t, status: newStatus } : t))
     );
@@ -172,7 +172,7 @@ export default function KanbanPage() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Tablero Kanban de Soporte — Sótano 1
+            Tablero Kanban de Soporte - Sótano 1
           </h2>
           <p className="text-sm text-slate-500">
             Flujo visual compartido del equipo de Soporte Técnico TI en tiempo real

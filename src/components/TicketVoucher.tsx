@@ -63,7 +63,7 @@ export function TicketVoucher({ ticket }: TicketVoucherProps) {
 
   return (
     <div className="bg-white text-slate-900 border-2 border-slate-800 rounded-xl p-6 sm:p-8 max-w-3xl mx-auto shadow-sm print:shadow-none print:border-2 print:border-slate-800 print:p-6 print:rounded-lg print:max-w-none print:w-full">
-      {/* 1. ENCABEZADO INSTITUCIONAL MEDITICKET */}
+      {/* Encabezado y folio del comprobante */}
       <div className="border-b-2 border-slate-800 pb-5 mb-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <MediTicketLogo theme="light" size="md" />
@@ -75,7 +75,6 @@ export function TicketVoucher({ ticket }: TicketVoucherProps) {
           </p>
         </div>
 
-        {/* Bloque de Folio / Código de Ticket */}
         <div className="text-left sm:text-right bg-slate-50 p-3 rounded-lg border border-slate-300 min-w-[180px]">
           <span className="text-[10px] uppercase tracking-wider font-bold text-slate-500 block">
             N° de Folio / Ticket
@@ -83,30 +82,14 @@ export function TicketVoucher({ ticket }: TicketVoucherProps) {
           <span className="font-mono text-xl font-black text-slate-900 tracking-wider block">
             {ticket.ticketNumber}
           </span>
-          {/* Código de barras simulado */}
-          <div className="flex items-center justify-start sm:justify-end gap-[2px] mt-1.5 opacity-80" aria-hidden="true">
-            <div className="w-1 h-4 bg-slate-800"></div>
-            <div className="w-0.5 h-4 bg-slate-800"></div>
-            <div className="w-1.5 h-4 bg-slate-800"></div>
-            <div className="w-0.5 h-4 bg-slate-800"></div>
-            <div className="w-2 h-4 bg-slate-800"></div>
-            <div className="w-1 h-4 bg-slate-800"></div>
-            <div className="w-0.5 h-4 bg-slate-800"></div>
-            <div className="w-1.5 h-4 bg-slate-800"></div>
-            <div className="w-1 h-4 bg-slate-800"></div>
-            <div className="w-2 h-4 bg-slate-800"></div>
-            <div className="w-0.5 h-4 bg-slate-800"></div>
-            <div className="w-1 h-4 bg-slate-800"></div>
-          </div>
           <span className="text-[10px] text-slate-500 mt-1 block">
-            {formattedDate} • {formattedTime}
+            {formattedDate} - {formattedTime}
           </span>
         </div>
       </div>
 
-      {/* 2. REJILLA DE DATOS DEL FORMULARIO */}
+      {/* Datos del solicitante y clasificacion del ticket */}
       <div className="space-y-4">
-        {/* BLOQUE A: DATOS DEL SOLICITANTE Y REQUERIMIENTO */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           {/* Tarjeta Solicitante */}
           <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg">
@@ -169,7 +152,7 @@ export function TicketVoucher({ ticket }: TicketVoucherProps) {
           </div>
         </div>
 
-        {/* BLOQUE B: CONTENIDO DEL FORMULARIO (ASUNTO Y DESCRIPCIÓN) */}
+        {/* Detalle reportado en el formulario */}
         <div className="border border-slate-300 rounded-lg overflow-hidden">
           <div className="bg-slate-100 px-4 py-2 border-b border-slate-300 flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
@@ -198,7 +181,7 @@ export function TicketVoucher({ ticket }: TicketVoucherProps) {
           </div>
         </div>
 
-        {/* BLOQUE C: DIAGNÓSTICO Y SOLUCIÓN TÉCNICA */}
+        {/* Diagnostico y solucion tecnica */}
         <div className="border border-slate-300 rounded-lg overflow-hidden">
           <div className="bg-slate-100 px-4 py-2 border-b border-slate-300 flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
@@ -230,7 +213,7 @@ export function TicketVoucher({ ticket }: TicketVoucherProps) {
           </div>
         </div>
 
-        {/* BLOQUE D: SECCIÓN DE CONFORMIDAD Y FIRMAS */}
+        {/* Seccion de firmas de conformidad */}
         <div className="border-2 border-slate-800 rounded-lg p-4 bg-white mt-5">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 text-center mb-6">
             Constancia de Conformidad y Entrega de Servicio
@@ -259,7 +242,7 @@ export function TicketVoucher({ ticket }: TicketVoucherProps) {
                   {ticket.assignedTo?.name || 'Técnico Responsable TI'}
                 </p>
                 <p className="text-[10px] text-slate-500">
-                  MediTicket • Soporte Técnico TI (Sótano 1)
+                  MediTicket - Soporte Técnico TI (Sótano 1)
                 </p>
                 <p className="text-[10px] text-slate-400 mt-0.5">
                   Firma y Sello de Conformidad
@@ -270,13 +253,13 @@ export function TicketVoucher({ ticket }: TicketVoucherProps) {
         </div>
       </div>
 
-      {/* 3. PIE DE PÁGINA OFICIAL */}
+      {/* Pie de pagina del comprobante */}
       <div className="border-t border-slate-300 pt-4 mt-6 text-center text-[10px] text-slate-500 space-y-1">
         <p className="font-medium text-slate-600">
           Documento emitido por la plataforma <span className="font-bold text-[#0284c7]">MediTicket</span> (Soporte TI Hospitalario). Válido como constancia oficial de reporte y trazabilidad técnica.
         </p>
         <p className="text-slate-400">
-          Ticket ID: <span className="font-mono">{ticket.id}</span> • Impreso / Exportado el: {printTimestamp}
+          Ticket ID: <span className="font-mono">{ticket.id}</span> | Impreso / Exportado el: {printTimestamp}
         </p>
       </div>
     </div>
