@@ -153,12 +153,15 @@ export default function NewTicketPage() {
       if (cat.includes('red') || cat.includes('internet') || cat.includes('conectividad') || cat.includes('acceso'))
         return dept.includes('red') || dept.includes('telecom');
       if (
+        cat.includes('computadora') ||
+        cat.includes('estación') ||
+        cat.includes('estacion') ||
         cat.includes('hardware') ||
         cat.includes('equipo') ||
         cat.includes('impresora') ||
         cat.includes('etiquetadora')
       )
-        return dept.includes('hardware') || dept.includes('equipamiento') || dept.includes('soporte');
+        return dept.includes('computadora') || dept.includes('hardware') || dept.includes('equipamiento') || dept.includes('soporte');
       return false;
     }) ||
     (technicians.length > 0 ? technicians[0] : null);

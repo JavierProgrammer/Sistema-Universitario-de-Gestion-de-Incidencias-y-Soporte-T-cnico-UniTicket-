@@ -5,7 +5,7 @@ import { hashPassword, createSessionToken, AUTH_COOKIE_NAME } from '@/lib/auth';
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { name, email, password, role, department } = body;
+    const { name, email, password, department } = body;
 
     if (!name || !email || !password) {
       return NextResponse.json(
@@ -28,9 +28,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validar rol permitido
-    const validRoles = ['ADMIN', 'TECNICO', 'USUARIO'];
-    const assignedRole = validRoles.includes(role) ? role : 'USUARIO';
+    // Seguridad RBAC: el registro público SIEMPRE crea cuentas de Personal del Hospital (USUARIO).
+    // Solo un Administrador autenticado puede crear o promover cuentas TECNICO o ADMIN desde /api/users.
+    const assignedRole = 'USUARIO';
 
     // Encriptar contraseña de forma segura
     const hashedPassword = hashPassword(password);
@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
         email: cleanEmail,
         password: hashedPassword,
         role: assignedRole,
-        department: department ? department.trim() : 'General',
+        department: department ? department.trim() : 'Consulta Externa',
       },
       select: {
         id: true,

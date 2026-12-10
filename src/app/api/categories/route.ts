@@ -42,8 +42,8 @@ export async function GET() {
             if (catName.includes('red') || catName.includes('internet') || catName.includes('conectividad') || catName.includes('acceso')) {
               return dept.includes('red') || dept.includes('telecom');
             }
-            if (catName.includes('hardware') || catName.includes('equipo') || catName.includes('impresora') || catName.includes('etiquetadora')) {
-              return dept.includes('hardware') || dept.includes('equipamiento') || dept.includes('soporte');
+            if (catName.includes('computadora') || catName.includes('estación') || catName.includes('estacion') || catName.includes('hardware') || catName.includes('equipo') || catName.includes('impresora') || catName.includes('etiquetadora')) {
+              return dept.includes('computadora') || dept.includes('hardware') || dept.includes('equipamiento') || dept.includes('soporte');
             }
             return false;
           }) || (technicians.length > 0 ? technicians[0] : null);

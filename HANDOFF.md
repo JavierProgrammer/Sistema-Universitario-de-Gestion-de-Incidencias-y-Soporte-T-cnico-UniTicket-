@@ -138,7 +138,7 @@ Todas las cuentas vienen preconfiguradas con la contraseña: **`123`**
 | Rol | Nombre | Correo Electrónico | Servicio / Área |
 |---|---|---|---|
 | **ADMIN** | Ing. Roberto Silva | `admin@hospital.org` | Jefatura de TI Hospitalaria |
-| **TECNICO** | Carlos Mendoza | `carlos.tecnico@hospital.org` | Soporte Técnico y Equipamiento |
+| **TECNICO** | Carlos Mendoza | `carlos.tecnico@hospital.org` | Soporte Técnico y Computadoras |
 | **TECNICO** | Ana Gómez | `ana.tecnico@hospital.org` | Redes, Telecomunicaciones y Sistemas Clínicos |
 | **USUARIO** | Dra. María Torres | `maria.medica@hospital.org` | Urgencias y Triaje |
 | **USUARIO** | Lic. Javier Pérez | `javier.enfermeria@hospital.org` | Estación de Enfermería - UCI |
@@ -175,6 +175,11 @@ La aplicación estará disponible en `http://localhost:3000`.
    - Nuevo isotipo SVG hospitalario (cruz médica con sello check clínico) en [`src/components/MediTicketLogo.tsx`](file:///c:/Users/Javier/Proyecto%20future%205%20to/src/components/MediTicketLogo.tsx) y subtítulo *"Soporte TI Hospitalario"*.
    - Actualización completa de textos, roles, alertas de contingencia (`[ALERTA HOSPITAL]`), correos institucionales (`@hospital.org`), categorías clínicas (Hardware y Equipos Clínicos, Redes y Conectividad Hospitalaria, Sistemas Clínicos HIS/HCE, Cuentas y Accesos Clínicos, Impresoras/Etiquetadoras) y datos semilla hospitalarios.
    - Mejora de visibilidad RBAC para que el personal clínico también pueda abrir el detalle de alertas generales `[ALERTA HOSPITAL]`.
+
+5. **Control de Autorización de Roles y Catálogo Fijo de Áreas Hospitalarias (9 de Diciembre de 2026):**
+   - **Blindaje de registro público (`/registro` y `POST /api/auth/register`):** El backend fuerza siempre `role: 'USUARIO'` (bloqueando auto-asignación de roles privilegiados) y el formulario utiliza un selector controlado de áreas hospitalarias (`src/lib/hospitalAreas.ts`) + opción *"Otra"*.
+   - **Autorización exclusiva de `ADMIN` (`POST /api/users`, `PATCH /api/users/[id]` y `/usuarios`):** Solo un Administrador autenticado puede dar de alta nuevas cuentas con rol `TECNICO` / `ADMIN` / `USUARIO` o modificar el rol de usuarios existentes, con validación de sesión en backend.
+   - **Claridad de categoría TI:** Renombrado de categoría a *"Computadoras y Estaciones de Trabajo"* para distinguir claramente el soporte de equipos informáticos del equipamiento biomédico.
 
 ### ⏳ Próximas Tareas en Roadmap:
 1. **Mejoras en el canal de correo:** Configurar transporte SMTP real opcional si se requiere salida a servidores de correo hospitalario además de la consola.

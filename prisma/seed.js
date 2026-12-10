@@ -37,7 +37,7 @@ async function main() {
       email: 'carlos.tecnico@hospital.org',
       password: defaultHashedPassword,
       role: 'TECNICO',
-      department: 'Soporte Técnico y Equipamiento',
+      department: 'Soporte Técnico y Computadoras',
     },
   });
 
@@ -71,13 +71,13 @@ async function main() {
     },
   });
 
-  // 2. Crear Categorías de Incidencias Hospitalarias con Especialistas Asignados
+  // 2. Crear Categorías de Incidencias Informáticas Hospitalarias con Especialistas Asignados
   const catHardware = await prisma.category.create({
     data: {
-      name: 'Hardware y Equipos Clínicos',
-      description: 'Fallas físicas en estaciones médicas, monitores, PCs de consultorios o terminales de enfermería',
+      name: 'Computadoras y Estaciones de Trabajo',
+      description: 'Fallas físicas en PCs, monitores, teclados, laptops y estaciones de enfermería o consultorios',
       icon: 'Monitor',
-      defaultAssigneeId: tecnico1.id, // Carlos Mendoza - Especialista en Soporte Técnico y Equipamiento
+      defaultAssigneeId: tecnico1.id, // Carlos Mendoza - Especialista en Soporte Técnico y Computadoras
     },
   });
 

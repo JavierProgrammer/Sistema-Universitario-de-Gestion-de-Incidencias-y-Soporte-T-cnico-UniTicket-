@@ -206,8 +206,11 @@ export async function POST(request: NextRequest) {
           );
         }
 
-        // Hardware, Equipos Clínicos e Impresoras/Etiquetadoras
+        // Computadoras, Hardware e Impresoras/Etiquetadoras
         if (
+          categoryName.includes('computadora') ||
+          categoryName.includes('estación') ||
+          categoryName.includes('estacion') ||
           categoryName.includes('hardware') ||
           categoryName.includes('equipo') ||
           categoryName.includes('impresora') ||
@@ -215,6 +218,7 @@ export async function POST(request: NextRequest) {
           categoryName.includes('periférico')
         ) {
           return (
+            department.includes('computadora') ||
             department.includes('hardware') ||
             department.includes('equipamiento') ||
             department.includes('soporte')

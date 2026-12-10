@@ -8,7 +8,7 @@ interface RegisterData {
   name: string;
   email: string;
   password: string;
-  role: Role;
+  role?: Role;
   department?: string;
 }
 

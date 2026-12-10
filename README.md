@@ -13,7 +13,7 @@ Plataforma web integral desarrollada con **Next.js 14**, **Prisma ORM** y **SQLi
 - **Asignación Automática Inteligente:** Enrutamiento instantáneo por categoría de incidencia hacia el técnico especialista correspondiente (Equipamiento, Redes y Telecomunicaciones, Sistemas Clínicos HIS/HCE) y balanceo de carga automático.
 - **Alertas de Contingencia Hospitalaria:** Canal prioritario (`[ALERTA HOSPITAL]`) para avisos críticos de red clínica, servidores o sistema de Historia Clínica Electrónica con visibilidad global para todo el hospital.
 - **Zero-Setup Database:** Base de datos embebida con SQLite a través de Prisma ORM, sin requerir servidores de bases de datos externos.
-- **Autenticación Nativa Segura:** Sesiones basadas en cookies HTTP-only con firmado criptográfico HMAC y contraseñas hasheadas con `crypto.scryptSync`.
+- **Autenticación Nativa Segura y Autorización de Roles:** Sesiones basadas en cookies HTTP-only con firmado criptográfico HMAC, contraseñas hasheadas con `crypto.scryptSync`, registro público restringido únicamente a personal solicitante (`USUARIO`) con catálogo fijo de áreas hospitalarias, y creación/promoción de `TECNICO` y `ADMIN` autorizada exclusivamente por la Jefatura de TI desde `/usuarios`.
 
 ---
 
@@ -62,7 +62,7 @@ Todas las cuentas vienen preconfiguradas con la contraseña: **`123`**
 | Rol | Nombre | Correo Electrónico | Servicio / Área |
 |---|---|---|---|
 | **ADMIN** | Ing. Roberto Silva | `admin@hospital.org` | Jefatura de TI Hospitalaria |
-| **TECNICO** | Carlos Mendoza | `carlos.tecnico@hospital.org` | Soporte Técnico y Equipamiento |
+| **TECNICO** | Carlos Mendoza | `carlos.tecnico@hospital.org` | Soporte Técnico y Computadoras |
 | **TECNICO** | Ana Gómez | `ana.tecnico@hospital.org` | Redes, Telecomunicaciones y Sistemas Clínicos |
 | **USUARIO** | Dra. María Torres | `maria.medica@hospital.org` | Urgencias y Triaje |
 | **USUARIO** | Lic. Javier Pérez | `javier.enfermeria@hospital.org` | Estación de Enfermería - UCI |
