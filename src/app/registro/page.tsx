@@ -16,7 +16,7 @@ import {
   CheckCircle2,
   Shield,
   Wrench,
-  GraduationCap,
+  Stethoscope,
 } from 'lucide-react';
 
 export default function RegisterPage() {
@@ -25,7 +25,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<Role>('USUARIO');
-  const [department, setDepartment] = useState('Facultad de Ingeniería');
+  const [department, setDepartment] = useState('Urgencias y Triaje');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -68,10 +68,10 @@ export default function RegisterPage() {
             <UserPlus className="w-7 h-7" />
           </div>
           <h2 className="text-2xl font-black text-slate-900 tracking-tight">
-            Registro de Cuenta Institucional
+            Registro de Cuenta Hospitalaria
           </h2>
           <p className="text-xs text-slate-500">
-            Crea tu usuario en tiempo real en la base de datos con tu rol correspondiente
+            Crea tu usuario en MediTicket con tu servicio o área hospitalaria correspondiente
           </p>
         </div>
 
@@ -97,7 +97,7 @@ export default function RegisterPage() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Ej: Lic. Andrés Morales"
+                  placeholder="Ej: Dr. Andrés Morales"
                   className="w-full pl-10 pr-3.5 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
                 />
               </div>
@@ -115,7 +115,7 @@ export default function RegisterPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="andres.morales@soporte.edu"
+                  placeholder="andres.morales@hospital.org"
                   className="w-full pl-10 pr-3.5 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
                 />
               </div>
@@ -124,7 +124,7 @@ export default function RegisterPage() {
             {/* Selector de Rol Real */}
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Rol dentro de la Institución <span className="text-rose-500">*</span>
+                Rol dentro del Hospital <span className="text-rose-500">*</span>
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {/* Opción 1: Solicitante */}
@@ -138,11 +138,11 @@ export default function RegisterPage() {
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <GraduationCap className={`w-4 h-4 ${role === 'USUARIO' ? 'text-emerald-600' : 'text-slate-500'}`} />
+                    <Stethoscope className={`w-4 h-4 ${role === 'USUARIO' ? 'text-emerald-600' : 'text-slate-500'}`} />
                     {role === 'USUARIO' && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
                   </div>
-                  <span className="text-xs font-bold text-slate-800">Solicitante</span>
-                  <span className="text-[10px] text-slate-500 leading-tight mt-0.5">Docente o Alumno</span>
+                  <span className="text-xs font-bold text-slate-800">Personal Clínico</span>
+                  <span className="text-[10px] text-slate-500 leading-tight mt-0.5">Médico, Enfermería o Admisión</span>
                 </button>
 
                 {/* Opción 2: Técnico */}
@@ -183,10 +183,10 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {/* Departamento / Área */}
+            {/* Servicio / Área Hospitalaria */}
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Departamento / Área Académica
+                Servicio / Área Hospitalaria
               </label>
               <div className="relative">
                 <Building className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -194,7 +194,7 @@ export default function RegisterPage() {
                   type="text"
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
-                  placeholder="Ej: Laboratorio de Redes, Decanato, etc."
+                  placeholder="Ej: Urgencias, UCI, Laboratorio Clínico, Farmacia..."
                   className="w-full pl-10 pr-3.5 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
                 />
               </div>

@@ -30,6 +30,7 @@ yarn-error.log*
 # editor
 .cursor/
 .vscode/
+.vs/
 
 # vercel
 .vercel

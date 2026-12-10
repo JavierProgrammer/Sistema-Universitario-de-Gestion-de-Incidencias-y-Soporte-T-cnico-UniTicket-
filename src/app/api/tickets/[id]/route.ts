@@ -38,12 +38,12 @@ export async function GET(
       );
     }
 
-    // Regla RBAC: si el usuario es docente, solo puede ver sus propios tickets y sin notas internas
+    // Regla RBAC: si el usuario es personal clínico/hospitalario, solo puede ver sus propios tickets (o alertas del hospital) y sin notas internas
     const { getCurrentUserFromCookie } = await import('@/lib/auth');
     const currentUser = await getCurrentUserFromCookie();
 
     if (currentUser?.role === 'USUARIO') {
-      if (ticket.authorId !== currentUser.id) {
+      if (ticket.authorId !== currentUser.id && !ticket.title.includes('[ALERTA HOSPITAL]')) {
         return NextResponse.json(
           { error: 'No tienes autorización para consultar esta incidencia técnica' },
           { status: 403 }

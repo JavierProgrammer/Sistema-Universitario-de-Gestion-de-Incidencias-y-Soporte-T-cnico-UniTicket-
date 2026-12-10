@@ -20,9 +20,9 @@ export function Navbar() {
       <div className="flex items-center gap-3">
         <span className="text-xs font-medium text-slate-400">Plataforma:</span>
         <span className="text-xs font-semibold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200 flex items-center gap-1.5">
-          <span className="text-[#0066cc] font-extrabold">Uni</span><span className="font-bold text-slate-700">Ticket</span>
+          <span className="text-[#0284c7] font-extrabold">Medi</span><span className="font-bold text-slate-700">Ticket</span>
           <span className="text-slate-300">•</span>
-          <span className="text-slate-600 font-medium">Soporte Universitario</span>
+          <span className="text-slate-600 font-medium">Soporte TI Hospitalario</span>
         </span>
       </div>
 

@@ -27,13 +27,13 @@ export default function TicketsListPage() {
   const [viewTab, setViewTab] = useState<'all' | 'assigned' | 'mine'>('all');
 
   const { currentUser } = useAuth();
-  const isDocente = currentUser?.role === 'USUARIO';
+  const isClinicalUser = currentUser?.role === 'USUARIO';
 
   const loadData = async () => {
     setLoading(true);
     try {
-      // Si es docente, solicitar solo sus tickets por API
-      const endpoint = isDocente && currentUser
+      // Si es personal clínico/hospitalario, solicitar solo sus tickets por API
+      const endpoint = isClinicalUser && currentUser
         ? `/api/tickets?authorId=${currentUser.id}`
         : '/api/tickets';
 
@@ -61,12 +61,12 @@ export default function TicketsListPage() {
     if (currentUser) {
       loadData();
     }
-  }, [currentUser, isDocente]);
+  }, [currentUser, isClinicalUser]);
 
   // Filtrado reactivo en cliente
   const filteredTickets = tickets.filter((t) => {
-    // Si no es docente, respetar tabs de técnico/admin
-    if (!isDocente) {
+    // Si no es personal clínico, respetar tabs de técnico/admin
+    if (!isClinicalUser) {
       if (viewTab === 'assigned' && currentUser) {
         if (t.assignedToId !== currentUser.id) return false;
       }
@@ -106,12 +106,12 @@ export default function TicketsListPage() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-            {isDocente ? 'Mis Solicitudes de Soporte' : 'Gestión y Listado de Tickets TI'}
+            {isClinicalUser ? 'Mis Solicitudes de Soporte' : 'Gestión y Listado de Tickets TI'}
           </h2>
           <p className="text-sm text-slate-500">
-            {isDocente
+            {isClinicalUser
               ? 'Consulta el estado y avance de las incidencias técnicas que has reportado'
-              : 'Control y asignación centralizada de incidencias de soporte técnico institucional'}
+              : 'Control y asignación centralizada de incidencias tecnológicas hospitalarias'}
           </p>
         </div>
 
@@ -135,7 +135,7 @@ export default function TicketsListPage() {
       </div>
 
       {/* Tabs (Solo visibles para Técnicos y Administradores) */}
-      {!isDocente && (
+      {!isClinicalUser && (
         <div className="flex items-center gap-2 border-b border-slate-200 text-sm">
           <button
             onClick={() => setViewTab('all')}
@@ -176,7 +176,7 @@ export default function TicketsListPage() {
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
           <input
             type="text"
-            placeholder={isDocente ? 'Buscar por código o palabra...' : 'Buscar código, título, solicitante...'}
+            placeholder={isClinicalUser ? 'Buscar por código o palabra...' : 'Buscar código, título, solicitante...'}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -243,7 +243,7 @@ export default function TicketsListPage() {
                 <th className="px-5 py-3.5">Categoría</th>
                 <th className="px-5 py-3.5">Prioridad</th>
                 <th className="px-5 py-3.5">Estado</th>
-                <th className="px-5 py-3.5">{isDocente ? 'Técnico Responsable' : 'A quién va dirigido'}</th>
+                <th className="px-5 py-3.5">{isClinicalUser ? 'Técnico Responsable' : 'A quién va dirigido'}</th>
                 <th className="px-5 py-3.5">Fecha</th>
                 <th className="px-5 py-3.5 text-right">Acción</th>
               </tr>
@@ -268,9 +268,9 @@ export default function TicketsListPage() {
                       >
                         {t.title}
                       </Link>
-                      {!isDocente && (
+                      {!isClinicalUser && (
                         <p className="text-xs text-slate-400 truncate">
-                          Solicitante: {t.author?.name} ({t.author?.department || 'Facultad'})
+                          Solicitante: {t.author?.name} ({t.author?.department || 'Servicio Clínico'})
                         </p>
                       )}
                     </td>
@@ -316,7 +316,7 @@ export default function TicketsListPage() {
               ) : (
                 <tr>
                   <td colSpan={8} className="px-5 py-12 text-center text-xs text-slate-400">
-                    {isDocente
+                    {isClinicalUser
                       ? 'No tienes solicitudes reportadas en este momento.'
                       : 'No se encontraron tickets con los filtros aplicados.'}
                   </td>

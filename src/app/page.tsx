@@ -54,29 +54,29 @@ export default function DashboardPage() {
   const { currentUser } = useAuth();
   const [stats, setStats] = useState<StatsData | null>(null);
   const [myTickets, setMyTickets] = useState<Ticket[]>([]);
-  const [campusAlerts, setCampusAlerts] = useState<Ticket[]>([]);
+  const [hospitalAlerts, setHospitalAlerts] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const isDocente = currentUser?.role === 'USUARIO';
+  const isClinicalUser = currentUser?.role === 'USUARIO';
 
   useEffect(() => {
     async function fetchData() {
       try {
-        // Cargar alertas generales del campus activas
+        // Cargar alertas generales del hospital activas
         const alertsRes = await fetch('/api/tickets?search=ALERTA');
         if (alertsRes.ok) {
           const alertData: Ticket[] = await alertsRes.json();
           const activeAlerts = alertData.filter(
             (t) =>
-              t.title.includes('[ALERTA CAMPUS]') &&
+              t.title.includes('[ALERTA HOSPITAL]') &&
               t.status !== 'RESUELTO' &&
               t.status !== 'CERRADO'
           );
-          setCampusAlerts(activeAlerts);
+          setHospitalAlerts(activeAlerts);
         }
 
-        if (isDocente && currentUser) {
-          // Para docentes: cargar solo sus tickets
+        if (isClinicalUser && currentUser) {
+          // Para personal hospitalario: cargar solo sus tickets
           const res = await fetch(`/api/tickets?authorId=${currentUser.id}`);
           if (res.ok) {
             const data = await res.json();
@@ -100,7 +100,7 @@ export default function DashboardPage() {
     if (currentUser) {
       fetchData();
     }
-  }, [currentUser, isDocente]);
+  }, [currentUser, isClinicalUser]);
 
   if (loading) {
     return (
@@ -111,9 +111,9 @@ export default function DashboardPage() {
   }
 
   // ==========================================
-  // VISTA 1: PORTAL PARA DOCENTE / SOLICITANTE
+  // VISTA 1: PORTAL PARA PERSONAL CLÍNICO / SOLICITANTE
   // ==========================================
-  if (isDocente) {
+  if (isClinicalUser) {
     const activeTickets = myTickets.filter(
       (t) => t.status !== 'RESUELTO' && t.status !== 'CERRADO'
     );
@@ -123,8 +123,8 @@ export default function DashboardPage() {
 
     return (
       <div className="space-y-8">
-        {/* Banner de Alerta General de Campus (Si existe falla masiva de fibra óptica o servicios) */}
-        {campusAlerts.length > 0 && (
+        {/* Banner de Alerta General del Hospital (Si existe falla masiva de red clínica, HIS/HCE o servidores) */}
+        {hospitalAlerts.length > 0 && (
           <div className="bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-2xl p-5 shadow-lg flex items-start gap-4 border border-amber-400">
             <div className="p-2.5 bg-black/20 rounded-xl text-white shrink-0 mt-0.5">
               <Megaphone className="w-6 h-6 animate-pulse" />
@@ -132,39 +132,39 @@ export default function DashboardPage() {
             <div className="flex-1 space-y-1">
               <div className="flex items-center gap-2">
                 <span className="bg-black/30 text-white text-[10px] uppercase font-black px-2 py-0.5 rounded tracking-wider">
-                  Comunicado Institucional TI
+                  Comunicado TI Hospitalario
                 </span>
                 <span className="text-xs text-amber-100 font-medium">
-                  Aviso para toda la comunidad universitaria
+                  Aviso para todo el personal del hospital
                 </span>
               </div>
               <h4 className="text-base font-extrabold text-white">
-                {campusAlerts[0].title.replace('[ALERTA CAMPUS] ', '')}
+                {hospitalAlerts[0].title.replace('[ALERTA HOSPITAL] ', '')}
               </h4>
               <p className="text-xs text-white/95 leading-relaxed">
-                {campusAlerts[0].description}
+                {hospitalAlerts[0].description}
               </p>
               <p className="text-[11px] text-amber-100 font-medium pt-1">
-                Estado: <strong>{campusAlerts[0].status}</strong> • Técnico a cargo:{' '}
-                <strong>{campusAlerts[0].assignedTo?.name || 'Equipo Central de Redes'}</strong>
+                Estado: <strong>{hospitalAlerts[0].status}</strong> • Técnico a cargo:{' '}
+                <strong>{hospitalAlerts[0].assignedTo?.name || 'Equipo Central de Redes y Sistemas'}</strong>
               </p>
             </div>
           </div>
         )}
 
-        {/* Banner de Bienvenida Institucional */}
-        <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg">
+        {/* Banner de Bienvenida Hospitalaria */}
+        <div className="bg-gradient-to-r from-sky-700 via-blue-700 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2">
               <span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-xs font-semibold px-3 py-1 rounded-full backdrop-blur-sm">
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                Portal de Atención al Docente y Estudiante
+                Portal de Soporte TI para Personal Clínico y Administrativo
               </span>
               <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
                 Hola, {currentUser?.name}
               </h2>
               <p className="text-xs sm:text-sm text-slate-200 max-w-xl">
-                Bienvenido/a al sistema de soporte técnico. Desde aquí puedes reportar fallas en aulas, laboratorios o sistemas, y hacer seguimiento al estado de tus pedidos.
+                Bienvenido/a a la mesa de ayuda tecnológica hospitalaria. Desde aquí puedes reportar fallas en consultorios, estaciones de enfermería, red clínica o sistemas HIS/HCE y hacer seguimiento a tus pedidos.
               </p>
             </div>
 
@@ -330,9 +330,9 @@ export default function DashboardPage() {
               <HelpCircle className="w-5 h-5" />
             </div>
             <div>
-              <h5 className="text-sm font-bold text-slate-800">¿Tienes una urgencia en el aula?</h5>
+              <h5 className="text-sm font-bold text-slate-800">¿Tienes una urgencia tecnológica en tu servicio o consultorio?</h5>
               <p className="text-xs text-slate-500">
-                Consulta los contactos directos del personal técnico de guardia en la pestaña de soporte.
+                Consulta los contactos directos del personal técnico TI de guardia en la pestaña de canales de soporte.
               </p>
             </div>
           </div>
@@ -359,8 +359,8 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      {/* Banner de Alerta General de Campus Activa */}
-      {campusAlerts.length > 0 && (
+      {/* Banner de Alerta General del Hospital Activa */}
+      {hospitalAlerts.length > 0 && (
         <div className="bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-2xl p-5 shadow-lg flex items-start gap-4 border border-amber-400">
           <div className="p-2.5 bg-black/20 rounded-xl text-white shrink-0 mt-0.5">
             <Megaphone className="w-6 h-6" />
@@ -368,21 +368,21 @@ export default function DashboardPage() {
           <div className="flex-1 space-y-1">
             <div className="flex items-center gap-2">
               <span className="bg-black/30 text-white text-[10px] uppercase font-black px-2 py-0.5 rounded tracking-wider">
-                Alerta General del Campus Activa
+                Alerta General del Hospital Activa
               </span>
               <span className="text-xs text-amber-100 font-medium">
-                Visible en el panel de todos los docentes y técnicos
+                Visible en el panel de todo el personal clínico y técnicos TI
               </span>
             </div>
             <h4 className="text-base font-extrabold text-white">
-              {campusAlerts[0].title}
+              {hospitalAlerts[0].title}
             </h4>
             <p className="text-xs text-white/95 leading-relaxed">
-              {campusAlerts[0].description}
+              {hospitalAlerts[0].description}
             </p>
             <p className="text-[11px] text-amber-100 font-medium pt-1">
-              Estado actual: <strong>{campusAlerts[0].status}</strong> • Técnico asignado:{' '}
-              <strong>{campusAlerts[0].assignedTo?.name || 'Equipo Central de Redes'}</strong>
+              Estado actual: <strong>{hospitalAlerts[0].status}</strong> • Técnico asignado:{' '}
+              <strong>{hospitalAlerts[0].assignedTo?.name || 'Equipo Central de Redes'}</strong>
             </p>
           </div>
         </div>
@@ -554,7 +554,7 @@ export default function DashboardPage() {
             <h4 className="text-base font-bold text-slate-900">
               Últimas Incidencias Reportadas
             </h4>
-            <p className="text-xs text-slate-500">Monitoreo global de incidencias en campus</p>
+            <p className="text-xs text-slate-500">Monitoreo global de incidencias en las instalaciones hospitalarias</p>
           </div>
           <Link
             href="/tickets"

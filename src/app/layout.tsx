@@ -5,8 +5,8 @@ import { Sidebar } from '@/components/Sidebar';
 import { Navbar } from '@/components/Navbar';
 
 export const metadata: Metadata = {
-  title: 'UniTicket - Soporte Universitario',
-  description: 'Plataforma universitaria para reporte y gestión de incidencias de soporte técnico',
+  title: 'MediTicket - Soporte TI Hospitalario',
+  description: 'Plataforma hospitalaria para reporte y gestión de incidencias de soporte técnico y sistemas clínicos',
 };
 
 export default function RootLayout({

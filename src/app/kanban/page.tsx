@@ -120,7 +120,7 @@ export default function KanbanPage() {
     );
   }
 
-  // Protección de rol: los docentes/usuarios no deben acceder al tablero operativo
+  // Protección de rol: el personal clínico/solicitante no debe acceder al tablero operativo
   if (currentUser?.role === 'USUARIO') {
     return (
       <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center max-w-lg mx-auto my-12 space-y-4 shadow-sm">

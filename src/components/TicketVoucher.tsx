@@ -3,7 +3,7 @@
 import React from 'react';
 import { Ticket } from '@/lib/types';
 import { Tag, User, Wrench } from 'lucide-react';
-import { UniTicketLogo } from '@/components/UniTicketLogo';
+import { MediTicketLogo } from '@/components/MediTicketLogo';
 
 interface TicketVoucherProps {
   ticket: Ticket;
@@ -63,15 +63,15 @@ export function TicketVoucher({ ticket }: TicketVoucherProps) {
 
   return (
     <div className="bg-white text-slate-900 border-2 border-slate-800 rounded-xl p-6 sm:p-8 max-w-3xl mx-auto shadow-sm print:shadow-none print:border-2 print:border-slate-800 print:p-6 print:rounded-lg print:max-w-none print:w-full">
-      {/* 1. ENCABEZADO INSTITUCIONAL UNITICKET */}
+      {/* 1. ENCABEZADO INSTITUCIONAL MEDITICKET */}
       <div className="border-b-2 border-slate-800 pb-5 mb-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <UniTicketLogo theme="light" size="md" />
+          <MediTicketLogo theme="light" size="md" />
           <h2 className="text-base sm:text-lg font-black text-slate-900 leading-tight mt-2 uppercase tracking-wide">
             COMPROBANTE OFICIAL DE ATENCIÓN DE INCIDENCIA
           </h2>
           <p className="text-xs text-slate-500">
-            Dirección de Tecnologías de Información y Comunicaciones
+            Departamento de Tecnologías de Información y Sistemas Clínicos
           </p>
         </div>
 
@@ -124,13 +124,13 @@ export function TicketVoucher({ ticket }: TicketVoucherProps) {
                 <span className="font-medium text-slate-800">{ticket.author?.email || 'N/A'}</span>
               </p>
               <p>
-                <span className="text-slate-500">Facultad/Dpto: </span>
-                <span className="font-medium text-slate-800">{ticket.author?.department || 'Facultad / Sede Central'}</span>
+                <span className="text-slate-500">Servicio/Área: </span>
+                <span className="font-medium text-slate-800">{ticket.author?.department || 'Área Hospitalaria / Sede Central'}</span>
               </p>
               <p>
                 <span className="text-slate-500">Perfil: </span>
                 <span className="capitalize font-semibold text-slate-700">
-                  {ticket.author?.role === 'USUARIO' ? 'Docente / Solicitante' : ticket.author?.role?.toLowerCase() || 'Usuario'}
+                  {ticket.author?.role === 'USUARIO' ? 'Personal Clínico / Solicitante' : ticket.author?.role?.toLowerCase() || 'Usuario'}
                 </span>
               </p>
             </div>
@@ -244,7 +244,7 @@ export function TicketVoucher({ ticket }: TicketVoucherProps) {
                   {ticket.author?.name || 'Firma del Solicitante'}
                 </p>
                 <p className="text-[10px] text-slate-500">
-                  {ticket.author?.department || 'Docente / Solicitante'}
+                  {ticket.author?.department || 'Personal Hospitalario / Solicitante'}
                 </p>
                 <p className="text-[10px] text-slate-400 mt-0.5">
                   DNI / Cédula: ________________________
@@ -259,7 +259,7 @@ export function TicketVoucher({ ticket }: TicketVoucherProps) {
                   {ticket.assignedTo?.name || 'Técnico Responsable TI'}
                 </p>
                 <p className="text-[10px] text-slate-500">
-                  UniTicket • Soporte Técnico Universitario
+                  MediTicket • Soporte TI Hospitalario
                 </p>
                 <p className="text-[10px] text-slate-400 mt-0.5">
                   Firma y Sello de Conformidad
@@ -273,7 +273,7 @@ export function TicketVoucher({ ticket }: TicketVoucherProps) {
       {/* 3. PIE DE PÁGINA OFICIAL */}
       <div className="border-t border-slate-300 pt-4 mt-6 text-center text-[10px] text-slate-500 space-y-1">
         <p className="font-medium text-slate-600">
-          Documento emitido por la plataforma <span className="font-bold text-[#0066cc]">UniTicket</span> (Soporte Universitario). Valido como constancia oficial de reporte y trazabilidad técnica.
+          Documento emitido por la plataforma <span className="font-bold text-[#0284c7]">MediTicket</span> (Soporte TI Hospitalario). Válido como constancia oficial de reporte y trazabilidad técnica.
         </p>
         <p className="text-slate-400">
           Ticket ID: <span className="font-mono">{ticket.id}</span> • Impreso / Exportado el: {printTimestamp}

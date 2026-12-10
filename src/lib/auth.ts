@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { cookies } from 'next/headers';
 import { prisma } from './prisma';
 
-const SECRET_KEY = process.env.SESSION_SECRET || 'universidad_ticket_system_super_secret_key_2026';
+const SECRET_KEY = process.env.SESSION_SECRET || 'mediticket_hospital_system_super_secret_key_2026';
 export const AUTH_COOKIE_NAME = 'auth_session';
 
 /**

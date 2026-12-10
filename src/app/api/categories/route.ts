@@ -39,11 +39,11 @@ export async function GET() {
         specialist =
           technicians.find((t) => {
             const dept = (t.department || '').toLowerCase();
-            if (catName.includes('red') || catName.includes('internet') || catName.includes('acceso')) {
+            if (catName.includes('red') || catName.includes('internet') || catName.includes('conectividad') || catName.includes('acceso')) {
               return dept.includes('red') || dept.includes('telecom');
             }
-            if (catName.includes('hardware') || catName.includes('equipo') || catName.includes('impresora')) {
-              return dept.includes('hardware') || dept.includes('soporte');
+            if (catName.includes('hardware') || catName.includes('equipo') || catName.includes('impresora') || catName.includes('etiquetadora')) {
+              return dept.includes('hardware') || dept.includes('equipamiento') || dept.includes('soporte');
             }
             return false;
           }) || (technicians.length > 0 ? technicians[0] : null);

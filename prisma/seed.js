@@ -10,7 +10,7 @@ function hashPassword(password) {
 }
 
 async function main() {
-  console.log('🌱 Inicializando datos de prueba para el sistema universitario...');
+  console.log('🌱 Inicializando datos de prueba para el sistema hospitalario MediTicket...');
 
   // Limpiar base de datos
   await prisma.ticketComment.deleteMany({});
@@ -20,109 +20,109 @@ async function main() {
 
   const defaultHashedPassword = hashPassword('123');
 
-  // 1. Crear Usuarios de prueba
+  // 1. Crear Usuarios de prueba hospitalarios
   const admin = await prisma.user.create({
     data: {
       name: 'Ing. Roberto Silva (Admin)',
-      email: 'admin@soporte.edu',
+      email: 'admin@hospital.org',
       password: defaultHashedPassword,
       role: 'ADMIN',
-      department: 'Jefatura de TI',
+      department: 'Jefatura de TI Hospitalaria',
     },
   });
 
   const tecnico1 = await prisma.user.create({
     data: {
       name: 'Carlos Mendoza (Técnico)',
-      email: 'carlos.tecnico@soporte.edu',
+      email: 'carlos.tecnico@hospital.org',
       password: defaultHashedPassword,
       role: 'TECNICO',
-      department: 'Soporte y Hardware',
+      department: 'Soporte Técnico y Equipamiento',
     },
   });
 
   const tecnico2 = await prisma.user.create({
     data: {
       name: 'Ana Gómez (Técnica)',
-      email: 'ana.tecnico@soporte.edu',
+      email: 'ana.tecnico@hospital.org',
       password: defaultHashedPassword,
       role: 'TECNICO',
-      department: 'Redes y Telecomunicaciones',
+      department: 'Redes, Telecomunicaciones y Sistemas Clínicos',
     },
   });
 
   const usuario1 = await prisma.user.create({
     data: {
-      name: 'Javier Pérez (Solicitante)',
-      email: 'javier.usuario@soporte.edu',
+      name: 'Lic. Javier Pérez (Enfermería)',
+      email: 'javier.enfermeria@hospital.org',
       password: defaultHashedPassword,
       role: 'USUARIO',
-      department: 'Laboratorio de Computación 3',
+      department: 'Estación de Enfermería - UCI',
     },
   });
 
   const usuario2 = await prisma.user.create({
     data: {
-      name: 'Dra. María Torres (Docente)',
-      email: 'maria.docente@soporte.edu',
+      name: 'Dra. María Torres (Médico)',
+      email: 'maria.medica@hospital.org',
       password: defaultHashedPassword,
       role: 'USUARIO',
-      department: 'Facultad de Ingeniería',
+      department: 'Urgencias y Triaje',
     },
   });
 
-  // 2. Crear Categorías de Incidencias con Especialistas Asignados
+  // 2. Crear Categorías de Incidencias Hospitalarias con Especialistas Asignados
   const catHardware = await prisma.category.create({
     data: {
-      name: 'Hardware y Equipos',
-      description: 'Problemas físicos en computadoras, monitores o componentes',
+      name: 'Hardware y Equipos Clínicos',
+      description: 'Fallas físicas en estaciones médicas, monitores, PCs de consultorios o terminales de enfermería',
       icon: 'Monitor',
-      defaultAssigneeId: tecnico1.id, // Carlos Mendoza - Especialista en Hardware
+      defaultAssigneeId: tecnico1.id, // Carlos Mendoza - Especialista en Soporte Técnico y Equipamiento
     },
   });
 
   const catRedes = await prisma.category.create({
     data: {
-      name: 'Redes e Internet',
-      description: 'Fallas de conexión Wi-Fi, cable de red o VPN institucional',
+      name: 'Redes y Conectividad Hospitalaria',
+      description: 'Fallas de conexión Wi-Fi clínica, puntos de red en salas, VPN o enlace de telecomunicaciones',
       icon: 'Wifi',
-      defaultAssigneeId: tecnico2.id, // Ana Gómez - Especialista en Redes
+      defaultAssigneeId: tecnico2.id, // Ana Gómez - Especialista en Redes y Telecomunicaciones
     },
   });
 
   const catSoftware = await prisma.category.create({
     data: {
-      name: 'Software y Licencias',
-      description: 'Instalación de programas, errores de sistema operativo o suites de oficina',
+      name: 'Sistemas Clínicos y Software (HIS/HCE)',
+      description: 'Errores en Historia Clínica Electrónica, sistema HIS, visor PACS o licencias de software',
       icon: 'Code2',
-      defaultAssigneeId: tecnico1.id, // Soporte y Hardware / Software
+      defaultAssigneeId: tecnico1.id, // Soporte Técnico / Aplicaciones
     },
   });
 
   const catAccesos = await prisma.category.create({
     data: {
-      name: 'Cuentas y Accesos',
-      description: 'Restablecimiento de contraseñas, acceso al campus virtual o correos',
+      name: 'Cuentas y Accesos Clínicos',
+      description: 'Restablecimiento de contraseñas, permisos en Historia Clínica Electrónica o correo hospitalario',
       icon: 'KeyRound',
-      defaultAssigneeId: tecnico2.id, // Redes / Gestión de accesos
+      defaultAssigneeId: tecnico2.id, // Redes y Sistemas Clínicos / Gestión de accesos
     },
   });
 
   const catImpresoras = await prisma.category.create({
     data: {
-      name: 'Impresoras y Periféricos',
-      description: 'Atasco de papel, tóner, configuración de escáneres',
+      name: 'Impresoras, Etiquetadoras y Periféricos',
+      description: 'Impresoras de recetas, etiquetadoras de brazaletes/laboratorio, lectores de código de barras y escáneres',
       icon: 'Printer',
-      defaultAssigneeId: tecnico1.id, // Hardware y Periféricos
+      defaultAssigneeId: tecnico1.id, // Soporte Técnico y Equipamiento
     },
   });
 
-  // 3. Crear Tickets de prueba con variedad de estados y prioridades
+  // 3. Crear Tickets de prueba hospitalarios con variedad de estados y prioridades
   const t1 = await prisma.ticket.create({
     data: {
       ticketNumber: 'TCK-1001',
-      title: 'Pantalla azul recurrente en PC de Laboratorio 3',
-      description: 'El equipo se reinicia abruptamente al abrir el software de simulación. Código de error: WHEA_UNCORRECTABLE_ERROR.',
+      title: 'Pantalla azul recurrente en estación de enfermería UCI',
+      description: 'La terminal principal de la estación de enfermería en UCI se reinicia abruptamente al abrir el sistema de Historia Clínica Electrónica. Código de error: WHEA_UNCORRECTABLE_ERROR.',
       priority: 'ALTA',
       status: 'EN_PROCESO',
       categoryId: catHardware.id,
@@ -134,8 +134,8 @@ async function main() {
   const t2 = await prisma.ticket.create({
     data: {
       ticketNumber: 'TCK-1002',
-      title: 'Sin acceso a internet en el aula B-204',
-      description: 'El punto de acceso Wi-Fi no responde y los proyectores conectados en red no transmiten señal.',
+      title: 'Sin acceso a red ni Historia Clínica en Box de Urgencias 4',
+      description: 'El punto de red y el acceso Wi-Fi clínico en el Box 4 de Urgencias no responden; el equipo médico no puede cargar evoluciones ni solicitar exámenes de laboratorio.',
       priority: 'CRITICA',
       status: 'ASIGNADO',
       categoryId: catRedes.id,
@@ -147,8 +147,8 @@ async function main() {
   const t3 = await prisma.ticket.create({
     data: {
       ticketNumber: 'TCK-1003',
-      title: 'Solicitud de licencia de MATLAB para docentes',
-      description: 'Se requiere activar la licencia institucional para el inicio del ciclo académico en las laptops docentes.',
+      title: 'Solicitud de acceso a visor PACS de Radiología para médicos de guardia',
+      description: 'Se requiere habilitar la licencia y perfil de acceso al visor de imágenes diagnósticas PACS en las estaciones médicas del área de Urgencias y Triaje.',
       priority: 'MEDIA',
       status: 'ABIERTO',
       categoryId: catSoftware.id,
@@ -160,14 +160,14 @@ async function main() {
   const t4 = await prisma.ticket.create({
     data: {
       ticketNumber: 'TCK-1004',
-      title: 'Impresora del departamento administrativo no jala papel',
-      description: 'Se escucha un ruido de rodillos pero las hojas quedan trabadas en la bandeja inferior.',
+      title: 'Impresora de brazaletes y etiquetas en Admisión no avanza el rollo',
+      description: 'Se escucha el motor de arrastre pero las etiquetas térmicas de identificación de pacientes quedan trabadas en el cabezal.',
       priority: 'BAJA',
       status: 'RESUELTO',
       categoryId: catImpresoras.id,
       authorId: usuario1.id,
       assignedToId: tecnico1.id,
-      solutionNotes: 'Se reemplazaron los rodillos de alimentación (pickup rollers) y se limpió el sensor óptico. Equipo probado satisfactoriamente.',
+      solutionNotes: 'Se limpió el cabezal térmico, se recalibró el sensor óptico de etiquetas y se reemplazó el rodillo de arrastre. Impresión de brazaletes verificada satisfactoriamente.',
       resolvedAt: new Date(),
     },
   });
@@ -177,7 +177,7 @@ async function main() {
     data: {
       ticketId: t1.id,
       userId: tecnico1.id,
-      message: 'He revisado los módulos de memoria RAM con MemTest86. Se detectaron sectores defectuosos en el slot 2. Procederé a reemplazo.',
+      message: 'He revisado los módulos de memoria RAM con MemTest86. Se detectaron sectores defectuosos en el slot 2. Procederé a reemplazo inmediato.',
       isInternal: false,
     },
   });
@@ -186,12 +186,12 @@ async function main() {
     data: {
       ticketId: t1.id,
       userId: usuario1.id,
-      message: 'Entendido, gracias por el seguimiento. Ese laboratorio tiene clase de programación mañana por la tarde.',
+      message: 'Entendido, gracias por la pronta atención. Necesitamos esa estación operativa antes del cambio de guardia de las 19:00.',
       isInternal: false,
     },
   });
 
-  console.log('✅ Base de datos inicializada exitosamente.');
+  console.log('✅ Base de datos hospitalaria inicializada exitosamente.');
 }
 
 main()

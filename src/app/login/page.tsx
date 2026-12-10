@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { Headphones, Lock, Mail, AlertCircle, Eye, EyeOff, ShieldCheck, ArrowRight } from 'lucide-react';
-import { UniTicketLogo } from '@/components/UniTicketLogo';
+import { MediTicketLogo } from '@/components/MediTicketLogo';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -40,13 +40,13 @@ export default function LoginPage() {
   return (
     <div className="min-h-[85vh] flex items-center justify-center py-6 px-4">
       <div className="max-w-md w-full space-y-6">
-        {/* Cabecera / Logo UniTicket */}
+        {/* Cabecera / Logo MediTicket */}
         <div className="flex flex-col items-center justify-center space-y-3 text-center">
           <div className="p-4 bg-white rounded-2xl shadow-sm border border-slate-200/90">
-            <UniTicketLogo theme="light" size="lg" />
+            <MediTicketLogo theme="light" size="lg" />
           </div>
           <p className="text-xs text-slate-500 max-w-sm">
-            Ingresa con tu cuenta institucional para gestionar o reportar incidencias universitarias
+            Ingresa con tu cuenta institucional para gestionar o reportar incidencias tecnológicas del hospital
           </p>
         </div>
 
@@ -71,7 +71,7 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="ejemplo@soporte.edu"
+                  placeholder="ejemplo@hospital.org"
                   className="w-full pl-10 pr-3.5 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
                 />
               </div>
@@ -123,7 +123,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Cuentas de Acceso Rápido para la Universidad / Profesor */}
+        {/* Cuentas de Acceso Rápido para el Hospital */}
         <div className="bg-slate-100/90 rounded-xl border border-slate-200 p-4 space-y-2.5">
           <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
@@ -135,24 +135,24 @@ export default function LoginPage() {
           <div className="grid grid-cols-3 gap-2 pt-1">
             <button
               type="button"
-              onClick={() => handleQuickFill('admin@soporte.edu')}
+              onClick={() => handleQuickFill('admin@hospital.org')}
               className="px-2 py-1.5 bg-white hover:bg-purple-50 hover:border-purple-300 border border-slate-200 rounded-lg text-[11px] font-semibold text-purple-700 transition shadow-sm text-center"
             >
-              👑 Admin
+              👑 Admin TI
             </button>
             <button
               type="button"
-              onClick={() => handleQuickFill('carlos.tecnico@soporte.edu')}
+              onClick={() => handleQuickFill('carlos.tecnico@hospital.org')}
               className="px-2 py-1.5 bg-white hover:bg-blue-50 hover:border-blue-300 border border-slate-200 rounded-lg text-[11px] font-semibold text-blue-700 transition shadow-sm text-center"
             >
-              🔧 Técnico
+              🔧 Técnico TI
             </button>
             <button
               type="button"
-              onClick={() => handleQuickFill('maria.docente@soporte.edu')}
+              onClick={() => handleQuickFill('maria.medica@hospital.org')}
               className="px-2 py-1.5 bg-white hover:bg-emerald-50 hover:border-emerald-300 border border-slate-200 rounded-lg text-[11px] font-semibold text-emerald-700 transition shadow-sm text-center"
             >
-              🎓 Solicitante
+              🏥 Clínico
             </button>
           </div>
         </div>

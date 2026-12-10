@@ -32,11 +32,11 @@ export async function GET(request: NextRequest) {
     const currentUser = await getCurrentUserFromCookie();
 
     if (currentUser?.role === 'USUARIO') {
-      // Regla RBAC backend: el docente ve sus propios tickets
-      // Y TAMBIÉN las alertas generales de campus (emitidas por el Admin)
+      // Regla RBAC backend: el personal clínico/hospitalario ve sus propios tickets
+      // Y TAMBIÉN las alertas generales del hospital (emitidas por el Admin)
       whereClause.OR = [
         { authorId: currentUser.id },
-        { title: { contains: '[ALERTA CAMPUS]' } },
+        { title: { contains: '[ALERTA HOSPITAL]' } },
       ];
     } else if (authorId) {
       whereClause.authorId = authorId;
@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
         { description: { contains: search } },
       ];
       if (whereClause.OR) {
-        // Ya existe un OR de RBAC (docente): combinar con AND para no sobreescribir
+        // Ya existe un OR de RBAC (personal hospitalario): combinar con AND para no sobreescribir
         whereClause.AND = [{ OR: whereClause.OR }, { OR: searchOR }];
         delete whereClause.OR;
       } else {
@@ -194,10 +194,11 @@ export async function POST(request: NextRequest) {
       specialist = technicians.find((technician) => {
         const department = (technician.department || '').toLowerCase();
 
-        // Redes e Internet
+        // Redes y Conectividad Hospitalaria
         if (
           categoryName.includes('red') ||
-          categoryName.includes('internet')
+          categoryName.includes('internet') ||
+          categoryName.includes('conectividad')
         ) {
           return (
             department.includes('red') ||
@@ -205,20 +206,22 @@ export async function POST(request: NextRequest) {
           );
         }
 
-        // Hardware e Impresoras
+        // Hardware, Equipos Clínicos e Impresoras/Etiquetadoras
         if (
           categoryName.includes('hardware') ||
           categoryName.includes('equipo') ||
           categoryName.includes('impresora') ||
+          categoryName.includes('etiquetadora') ||
           categoryName.includes('periférico')
         ) {
           return (
             department.includes('hardware') ||
+            department.includes('equipamiento') ||
             department.includes('soporte')
           );
         }
 
-        // Cuentas y accesos
+        // Cuentas y accesos clínicos
         if (
           categoryName.includes('cuenta') ||
           categoryName.includes('acceso')
@@ -226,6 +229,7 @@ export async function POST(request: NextRequest) {
           return (
             department.includes('red') ||
             department.includes('telecom') ||
+            department.includes('sistemas clínicos') ||
             department.includes('soporte')
           );
         }
@@ -334,14 +338,14 @@ export async function POST(request: NextRequest) {
       try {
         const {
           sendTicketCreatedNotification,
-          sendBroadcastCampusAlertEmail,
+          sendBroadcastHospitalAlertEmail,
         } = await import('@/lib/email');
 
         // -----------------------------------------------------
-        // ALERTA GENERAL DEL CAMPUS
+        // ALERTA GENERAL DEL HOSPITAL
         // -----------------------------------------------------
 
-        if (newTicket.title.includes('[ALERTA CAMPUS]')) {
+        if (newTicket.title.includes('[ALERTA HOSPITAL]')) {
           const allUsers = await prisma.user.findMany({
             select: {
               name: true,
@@ -349,7 +353,7 @@ export async function POST(request: NextRequest) {
             },
           });
 
-          await sendBroadcastCampusAlertEmail({
+          await sendBroadcastHospitalAlertEmail({
             ticketNumber: newTicket.ticketNumber,
             title: newTicket.title,
             description: newTicket.description,

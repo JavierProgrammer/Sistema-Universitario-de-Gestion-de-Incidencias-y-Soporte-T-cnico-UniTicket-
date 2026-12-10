@@ -160,8 +160,8 @@ export default function TicketDetailPage() {
     );
   }
 
-  // Si el usuario es docente y el ticket no es suyo, denegar acceso por privacidad
-  if (currentUser?.role === 'USUARIO' && ticket.authorId !== currentUser.id) {
+  // Si el usuario es personal clínico/hospitalario y el ticket no es suyo ni es una alerta hospitalaria, denegar acceso por privacidad
+  if (currentUser?.role === 'USUARIO' && ticket.authorId !== currentUser.id && !ticket.title.includes('[ALERTA HOSPITAL]')) {
     return (
       <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center max-w-lg mx-auto my-12 space-y-4 shadow-sm">
         <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center mx-auto">
@@ -169,7 +169,7 @@ export default function TicketDetailPage() {
         </div>
         <h3 className="text-lg font-bold text-slate-900">Acceso No Autorizado</h3>
         <p className="text-xs text-slate-500 leading-relaxed">
-          Por políticas de privacidad institucional, no puedes visualizar las incidencias reportadas por otros docentes o departamentos.
+          Por políticas de privacidad hospitalaria, no puedes visualizar las incidencias reportadas por otros servicios o departamentos.
         </p>
         <div className="pt-2">
           <Link
@@ -183,7 +183,7 @@ export default function TicketDetailPage() {
     );
   }
 
-  // Filtrar notas internas: los docentes no deben ver las notas técnicas confidenciales
+  // Filtrar notas internas: el personal clínico no debe ver las notas técnicas confidenciales
   const visibleComments =
     ticket?.comments?.filter(
       (c: any) => !c.isInternal || currentUser?.role !== 'USUARIO'
@@ -281,7 +281,7 @@ export default function TicketDetailPage() {
 
           <div className="hidden print:block text-right text-xs text-slate-500">
             <p className="font-bold text-slate-900 text-sm">Ficha Técnica de Incidencia</p>
-            <p>UniTicket • Soporte Universitario</p>
+            <p>MediTicket • Soporte TI Hospitalario</p>
           </div>
         </div>
 
@@ -532,9 +532,9 @@ export default function TicketDetailPage() {
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-400">Departamento:</span>
+                  <span className="text-slate-400">Servicio / Área:</span>
                   <span className="font-medium text-slate-800">
-                    {ticket.author?.department || 'Facultad / Sede Central'}
+                    {ticket.author?.department || 'Servicio Clínico / Sede Central'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">

@@ -18,7 +18,7 @@ import {
   HelpCircle,
   FolderClock,
 } from 'lucide-react';
-import { UniTicketLogo } from '@/components/UniTicketLogo';
+import { MediTicketLogo } from '@/components/MediTicketLogo';
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -30,9 +30,9 @@ export function Sidebar() {
   }
 
   // Navegación adaptativa según el rol (RBAC)
-  const isDocenteOrUsuario = currentUser?.role === 'USUARIO';
+  const isPersonalHospitalario = currentUser?.role === 'USUARIO';
 
-  const navItems = isDocenteOrUsuario
+  const navItems = isPersonalHospitalario
     ? [
       {
         name: 'Mi Panel de Solicitudes',
@@ -85,9 +85,9 @@ export function Sidebar() {
 
   return (
     <aside className="w-64 bg-slate-900 text-slate-200 min-h-screen flex flex-col border-r border-slate-800 shrink-0 print:hidden">
-      {/* Brand / Logo UniTicket */}
+      {/* Brand / Logo MediTicket */}
       <div className="p-5 border-b border-slate-800 flex items-center">
-        <UniTicketLogo theme="dark" size="md" />
+        <MediTicketLogo theme="dark" size="md" />
       </div>
 
       {/* Perfil del Usuario Real Autenticado */}
@@ -108,7 +108,7 @@ export function Sidebar() {
           )}
           {currentUser?.role === 'USUARIO' && (
             <span className="inline-flex items-center gap-1 text-[10px] bg-emerald-900/60 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-700 font-semibold">
-              <UserIcon className="w-2.5 h-2.5" /> Docente / Usuario
+              <UserIcon className="w-2.5 h-2.5" /> Personal Clínico
             </span>
           )}
         </div>
@@ -121,7 +121,7 @@ export function Sidebar() {
             {currentUser?.email || ''}
           </p>
           <p className="text-[10px] text-slate-500 truncate pt-0.5">
-            Área: {currentUser?.department || 'General'}
+            Servicio: {currentUser?.department || 'General'}
           </p>
         </div>
 

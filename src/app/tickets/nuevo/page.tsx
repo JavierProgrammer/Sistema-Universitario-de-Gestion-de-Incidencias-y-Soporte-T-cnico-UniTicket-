@@ -79,11 +79,11 @@ export default function NewTicketPage() {
     setIsGlobalAlert(checked);
     if (checked) {
       setPriority('CRITICA');
-      if (!title.startsWith('[ALERTA CAMPUS]')) {
-        setTitle(`[ALERTA CAMPUS] ${title}`.trim());
+      if (!title.startsWith('[ALERTA HOSPITAL]')) {
+        setTitle(`[ALERTA HOSPITAL] ${title}`.trim());
       }
     } else {
-      setTitle(title.replace('[ALERTA CAMPUS] ', ''));
+      setTitle(title.replace('[ALERTA HOSPITAL] ', ''));
       setPriority('MEDIA');
     }
   };
@@ -150,14 +150,15 @@ export default function NewTicketPage() {
     technicians.find((t) => {
       const dept = (t.department || '').toLowerCase();
       const cat = (selectedCategory?.name || '').toLowerCase();
-      if (cat.includes('red') || cat.includes('internet') || cat.includes('acceso'))
+      if (cat.includes('red') || cat.includes('internet') || cat.includes('conectividad') || cat.includes('acceso'))
         return dept.includes('red') || dept.includes('telecom');
       if (
         cat.includes('hardware') ||
         cat.includes('equipo') ||
-        cat.includes('impresora')
+        cat.includes('impresora') ||
+        cat.includes('etiquetadora')
       )
-        return dept.includes('hardware') || dept.includes('soporte');
+        return dept.includes('hardware') || dept.includes('equipamiento') || dept.includes('soporte');
       return false;
     }) ||
     (technicians.length > 0 ? technicians[0] : null);
@@ -183,8 +184,8 @@ export default function NewTicketPage() {
           </h2>
           <p className="text-xs text-slate-500 mt-1">
             {isStaff
-              ? 'Registra requerimientos de infraestructura, mantenimientos preventivos o llamadas recibidas de docentes'
-              : 'Detalla el problema ocurrido en el aula, laboratorio o equipo para asignarle un técnico de soporte'}
+              ? 'Registra requerimientos de infraestructura hospitalaria, mantenimientos preventivos o llamadas recibidas de áreas clínicas'
+              : 'Detalla el problema ocurrido en el consultorio, estación de enfermería, servicio o sistema clínico para asignarle un técnico de soporte'}
           </p>
         </div>
 
@@ -219,7 +220,7 @@ export default function NewTicketPage() {
                   </div>
                 </button>
 
-                {/* Opción B: A nombre de un docente */}
+                {/* Opción B: A nombre de personal clínico/hospitalario */}
                 <button
                   type="button"
                   onClick={() => setReportMode('ON_BEHALF')}
@@ -230,17 +231,17 @@ export default function NewTicketPage() {
                 >
                   <PhoneCall className="w-5 h-5 text-indigo-600 shrink-0" />
                   <div>
-                    <p className="text-xs font-bold">A nombre de un Docente / Alumno</p>
-                    <p className="text-[11px] text-slate-500">Atención telefónica o presencial en aula</p>
+                    <p className="text-xs font-bold">A nombre de Personal Clínico / Área</p>
+                    <p className="text-[11px] text-slate-500">Atención telefónica o presencial en servicio hospitalario</p>
                   </div>
                 </button>
               </div>
 
-              {/* Si eligió a nombre de un docente: Desplegar selector de usuarios */}
+              {/* Si eligió a nombre de personal hospitalario: Desplegar selector de usuarios */}
               {reportMode === 'ON_BEHALF' && (
                 <div className="pt-2">
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Seleccionar Docente o Solicitante que reportó:
+                    Seleccionar Médico, Enfermero/a o Solicitante que reportó:
                   </label>
                   <select
                     value={onBehalfUserId}
@@ -249,7 +250,7 @@ export default function NewTicketPage() {
                   >
                     {regularUsers.map((u) => (
                       <option key={u.id} value={u.id}>
-                        {u.name} — {u.department || 'Facultad'} ({u.email})
+                        {u.name} — {u.department || 'Servicio Clínico'} ({u.email})
                       </option>
                     ))}
                   </select>
@@ -257,12 +258,12 @@ export default function NewTicketPage() {
               )}
             </div>
           ) : (
-            /* Vista para Docente común: muestra su sesión */
+            /* Vista para Personal Hospitalario común: muestra su sesión */
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs flex items-center justify-between">
               <div>
                 <span className="text-slate-500">Solicitante del reporte: </span>
                 <span className="font-bold text-slate-800">{currentUser?.name}</span>
-                <span className="text-slate-400"> ({currentUser?.department || 'Facultad'})</span>
+                <span className="text-slate-400"> ({currentUser?.department || 'Servicio Clínico'})</span>
               </div>
               <span className="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-bold">
                 Tu usuario
@@ -270,7 +271,7 @@ export default function NewTicketPage() {
             </div>
           )}
 
-          {/* SECCIÓN 2: ALERTA GENERAL DE CAMPUS (SOLO VISIBLE PARA ADMINISTRADOR) */}
+          {/* SECCIÓN 2: ALERTA GENERAL DEL HOSPITAL (SOLO VISIBLE PARA ADMINISTRADOR) */}
           {isAdmin && (
             <div className={`p-4 rounded-xl border transition ${isGlobalAlert ? 'bg-amber-50 border-amber-300 ring-2 ring-amber-400/20' : 'bg-slate-50 border-slate-200'
               }`}>
@@ -284,10 +285,10 @@ export default function NewTicketPage() {
                 <div>
                   <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                     <Megaphone className="w-4 h-4 text-amber-600" />
-                    Publicar como Alerta / Incidencia General del Campus
+                    Publicar como Alerta / Contingencia General del Hospital
                   </span>
                   <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
-                    Úsalo para fallas masivas (ej. <strong>Caída de enlace de Fibra Óptica</strong>, corte general de energía o mantenimiento de servidores). Se mostrará un aviso destacado en el panel de todos los profesores y técnicos de la universidad.
+                    Úsalo para fallas masivas (ej. <strong>Caída del sistema HIS / Historia Clínica</strong>, corte de red hospitalaria o mantenimiento de servidores). Se mostrará un aviso destacado en el panel de todo el personal médico, enfermería y técnicos TI.
                   </p>
                 </div>
               </label>
@@ -304,7 +305,7 @@ export default function NewTicketPage() {
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Ej: Falla de conexión a internet en Laboratorio 2, o Impresora sin tóner..."
+              placeholder="Ej: Sin conexión a Historia Clínica en Box de Urgencias 2, o Etiquetadora de Laboratorio trabada..."
               className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
@@ -353,9 +354,9 @@ export default function NewTicketPage() {
                 className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer font-medium"
               >
                 <option value="BAJA">Baja (Consultas o mejoras programadas)</option>
-                <option value="MEDIA">Media (Afecta parcialmente un equipo)</option>
-                <option value="ALTA">Alta (Equipo no operativo / detiene clase)</option>
-                <option value="CRITICA">Crítica (Falla general de aula, red o campus)</option>
+                <option value="MEDIA">Media (Afecta parcialmente una estación o periférico)</option>
+                <option value="ALTA">Alta (Equipo no operativo / retrasa atención clínica)</option>
+                <option value="CRITICA">Crítica (Afecta Urgencias, UCI, red clínica o sistema HIS)</option>
               </select>
             </div>
           </div>
@@ -415,7 +416,7 @@ export default function NewTicketPage() {
               rows={4}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Detalla qué ocurrió, el número de aula, pabellón o cubículo, el mensaje de error que aparece y qué componentes están afectados..."
+              placeholder="Detalla qué ocurrió, el servicio hospitalario, número de consultorio, sala o estación de enfermería, el mensaje de error y qué equipos están afectados..."
               className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 leading-relaxed"
             ></textarea>
           </div>
