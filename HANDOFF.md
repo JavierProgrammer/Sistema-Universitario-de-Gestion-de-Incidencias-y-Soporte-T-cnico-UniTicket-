@@ -191,5 +191,9 @@ La aplicación estará disponible en `http://localhost:3000`.
    - **Catálogo de 6 categorías reales en `prisma/seed.js`:** Computadoras y Monitores, Periféricos e Impresoras (mouse, teclado, etiquetadoras), Red/Wi-Fi y Puntos de Acceso (repetidores inalámbricos), Telefonía Interna y Extensiones, Sistema Operativo y Software (activación de Windows, HIS/HCE, PACS) y Cuentas y Accesos Clínicos.
    - **Paquete de levantamiento académico SIG (`docs/Instrumentos_Levantamiento_SIG_MediTicket.docx`):** Documento Word profesional con 4 instrumentos listos para imprimir y aplicar (Entrevista Jefatura TI Sótano 3, Entrevista Técnicos Sótano 1, Encuesta con casillas/escala Likert para personal hospitalario y Bitácora piloto de campo para medir el cuello de botella).
 
+8. **Clasificador Inteligente Local en Tiempo Real por Palabras Clave (9 de Diciembre de 2026):**
+   - **Motor de reglas (`src/lib/ticketClassifier.ts`):** Sistema experto 100 % local y offline con normalización de texto en español (sin depender de acentos ni APIs externas). Reconoce fallas reales del hospital (red/Wi-Fi/repetidores, monitores/PCs, mouse/teclado/impresoras, telefonía interna, activación de Windows/HIS y cuentas/accesos).
+   - **Integración reactiva en `/tickets/nuevo`:** Reordenó el formulario para escribir título y descripción primero, desplegando en tiempo real el panel *Asistente Inteligente de Clasificación* con palabras clave detectadas, auto-selección de categoría y prioridad (respetando cambios manuales del usuario) y consejos de verificación rápida antes de enviar.
+
 ### ⏳ Próximas Tareas en Roadmap:
 1. **Mejoras en el canal de correo:** Configurar transporte SMTP real opcional si se requiere salida a servidores de correo hospitalario además de la consola.

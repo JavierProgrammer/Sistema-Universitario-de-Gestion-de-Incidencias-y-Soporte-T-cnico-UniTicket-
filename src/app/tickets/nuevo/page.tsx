@@ -1,22 +1,22 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Category, User, TicketPriority } from '@/lib/types';
 import { useAuth } from '@/context/AuthContext';
+import { classifyTicketInput } from '@/lib/ticketClassifier';
 import {
   ArrowLeft,
   Send,
   AlertCircle,
-  HelpCircle,
-  ShieldAlert,
-  UserCheck,
   PhoneCall,
   Wrench,
   Megaphone,
-  User as UserIcon,
   Sparkles,
   Bot,
+  Lightbulb,
+  CheckCircle2,
+  Wand2,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -40,11 +40,31 @@ export default function NewTicketPage() {
   const [onBehalfUserId, setOnBehalfUserId] = useState('');
   const [isGlobalAlert, setIsGlobalAlert] = useState(false);
 
+  // Control de overrides manuales para el clasificador inteligente en tiempo real
+  const [manualCategoryOverride, setManualCategoryOverride] = useState(false);
+  const [manualPriorityOverride, setManualPriorityOverride] = useState(false);
+
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   const isStaff = currentUser?.role === 'ADMIN' || currentUser?.role === 'TECNICO';
   const isAdmin = currentUser?.role === 'ADMIN';
+
+  // Análisis en tiempo real por palabras clave (100% local y offline)
+  const autoSuggestion = useMemo(
+    () => classifyTicketInput(title, description, categories),
+    [title, description, categories]
+  );
+
+  useEffect(() => {
+    if (!autoSuggestion) return;
+    if (!manualCategoryOverride) {
+      setCategoryId(autoSuggestion.category.id);
+    }
+    if (!manualPriorityOverride && !isGlobalAlert) {
+      setPriority(autoSuggestion.priority);
+    }
+  }, [autoSuggestion, manualCategoryOverride, manualPriorityOverride, isGlobalAlert]);
 
   useEffect(() => {
     async function initData() {
@@ -195,8 +215,8 @@ export default function NewTicketPage() {
                   type="button"
                   onClick={() => setReportMode('SELF')}
                   className={`p-3 rounded-lg border text-left flex items-center gap-3 transition ${reportMode === 'SELF'
-                      ? 'border-blue-600 bg-blue-50 text-blue-900 ring-2 ring-blue-500/20'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                    ? 'border-blue-600 bg-blue-50 text-blue-900 ring-2 ring-blue-500/20'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
                     }`}
                 >
                   <Wrench className="w-5 h-5 text-blue-600 shrink-0" />
@@ -211,8 +231,8 @@ export default function NewTicketPage() {
                   type="button"
                   onClick={() => setReportMode('ON_BEHALF')}
                   className={`p-3 rounded-lg border text-left flex items-center gap-3 transition ${reportMode === 'ON_BEHALF'
-                      ? 'border-indigo-600 bg-indigo-50 text-indigo-900 ring-2 ring-indigo-500/20'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                    ? 'border-indigo-600 bg-indigo-50 text-indigo-900 ring-2 ring-indigo-500/20'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
                     }`}
                 >
                   <PhoneCall className="w-5 h-5 text-indigo-600 shrink-0" />
@@ -291,10 +311,139 @@ export default function NewTicketPage() {
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Ej: Monitor no enciende en UCI, Activación de Windows, Mouse/teclado dañado, Teléfono sin tono o Repetidor Wi-Fi sin señal..."
+              placeholder="Ej: Monitor no enciende en UCI, No hay internet, Activación de Windows, Mouse dañado, Teléfono sin tono..."
               className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
+
+          {/* Descripción Detallada */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700">
+                Descripción detallada de la incidencia <span className="text-rose-500">*</span>
+              </label>
+              <span className="text-[11px] text-sky-600 font-medium inline-flex items-center gap-1">
+                <Wand2 className="w-3 h-3" />
+                Clasificación automática en tiempo real
+              </span>
+            </div>
+            <textarea
+              required
+              rows={4}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Describe qué está pasando (ej: 'no hay internet en el piso', 'el monitor no prende', 'necesito activar Windows', 'mouse no responde', 'teléfono sin tono') e indica tu sala o consultorio..."
+              className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 leading-relaxed"
+            ></textarea>
+          </div>
+
+          {/* PANEL DE ASISTENTE INTELIGENTE POR PALABRAS CLAVE (TIEMPO REAL) */}
+          {autoSuggestion && (
+            <div className="p-4 rounded-xl bg-gradient-to-br from-sky-50 via-blue-50/60 to-emerald-50/50 border border-sky-200 shadow-sm space-y-3 animate-in fade-in duration-200">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-sky-600 text-white flex items-center justify-center shrink-0">
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-slate-900">
+                      Asistente Inteligente de Clasificación (Tiempo Real)
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      Palabras clave detectadas:{' '}
+                      {autoSuggestion.matchedKeywords.map((kw, i) => (
+                        <span
+                          key={kw}
+                          className="inline-block bg-white border border-sky-200 text-sky-800 font-semibold px-1.5 py-0.2 rounded text-[10px] mr-1"
+                        >
+                          {kw}
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+                </div>
+                <span
+                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                    autoSuggestion.confidence === 'ALTA'
+                      ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                      : 'bg-sky-100 text-sky-800 border-sky-200'
+                  }`}
+                >
+                  Coincidencia {autoSuggestion.confidence.toLowerCase()}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                {/* Sugerencia de Categoría */}
+                <div className="bg-white/90 rounded-lg p-2.5 border border-sky-100 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                      Categoría recomendada
+                    </span>
+                    <span className="font-bold text-slate-800 truncate block">
+                      {autoSuggestion.category.name}
+                    </span>
+                  </div>
+                  {categoryId === autoSuggestion.category.id ? (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 shrink-0">
+                      <CheckCircle2 className="w-3 h-3" /> Aplicada
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCategoryId(autoSuggestion.category.id);
+                        setManualCategoryOverride(false);
+                      }}
+                      className="text-[10px] font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 px-2 py-1 rounded border border-sky-200 transition cursor-pointer shrink-0"
+                    >
+                      Aplicar
+                    </button>
+                  )}
+                </div>
+
+                {/* Sugerencia de Prioridad */}
+                <div className="bg-white/90 rounded-lg p-2.5 border border-sky-100 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                      Prioridad sugerida
+                    </span>
+                    <span className="font-bold text-slate-800 block">
+                      {autoSuggestion.priority}
+                    </span>
+                    <span className="text-[10px] text-slate-500 line-clamp-1">
+                      {autoSuggestion.priorityReason}
+                    </span>
+                  </div>
+                  {priority === autoSuggestion.priority ? (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 shrink-0">
+                      <CheckCircle2 className="w-3 h-3" /> Aplicada
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPriority(autoSuggestion.priority);
+                        setManualPriorityOverride(false);
+                      }}
+                      className="text-[10px] font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 px-2 py-1 rounded border border-sky-200 transition cursor-pointer shrink-0"
+                    >
+                      Aplicar
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Consejo rápido de autoverificación */}
+              <div className="bg-amber-50/90 border border-amber-200/80 rounded-lg p-2.5 flex items-start gap-2 text-[11px] text-amber-950">
+                <Lightbulb className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold text-amber-900">Verificación rápida antes de enviar: </span>
+                  <span>{autoSuggestion.quickTip}</span>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Categoría y Prioridad */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -304,7 +453,10 @@ export default function NewTicketPage() {
               </label>
               <select
                 value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
+                onChange={(e) => {
+                  setCategoryId(e.target.value);
+                  setManualCategoryOverride(true);
+                }}
                 required
                 className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer font-medium"
               >
@@ -336,7 +488,10 @@ export default function NewTicketPage() {
               </label>
               <select
                 value={priority}
-                onChange={(e) => setPriority(e.target.value as TicketPriority)}
+                onChange={(e) => {
+                  setPriority(e.target.value as TicketPriority);
+                  setManualPriorityOverride(true);
+                }}
                 className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer font-medium"
               >
                 <option value="BAJA">Baja (Consultas o mejoras programadas)</option>
@@ -390,21 +545,6 @@ export default function NewTicketPage() {
                 ? 'Todo el equipo de soporte comparte Sótano 1: por defecto el sistema asigna equitativamente al técnico con menos tickets activos, y cualquiera puede tomar el ticket si está libre.'
                 : 'Tu solicitud será derivada de inmediato al equipo de Soporte Técnico TI (Sótano 1), asignándose automáticamente al técnico con mayor disponibilidad.'}
             </p>
-          </div>
-
-          {/* Descripción Detallada */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Descripción detallada de la incidencia <span className="text-rose-500">*</span>
-            </label>
-            <textarea
-              required
-              rows={4}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Detalla qué ocurrió, el servicio hospitalario, número de consultorio, sala o estación de enfermería, el mensaje de error y qué equipos están afectados..."
-              className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 leading-relaxed"
-            ></textarea>
           </div>
 
           {/* Botones de acción */}
