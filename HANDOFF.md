@@ -187,5 +187,9 @@ La aplicación estará disponible en `http://localhost:3000`.
    - **Balanceo equitativo en Sótano 1 (`POST /api/tickets` y `GET /api/categories`):** Los tickets nuevos sin asignación manual se derivan automáticamente al técnico de Sótano 1 con menor cantidad de tickets activos.
    - **Botón rápido "Tomar ticket":** Disponible en `/tickets`, `/kanban` y `/tickets/[id]` para que cualquier técnico libre en Sótano 1 pueda auto-asignarse un caso en un solo clic.
 
+7. **Ampliación de Categorías Reales e Instrumentos de Levantamiento SIG (9 de Diciembre de 2026):**
+   - **Catálogo de 6 categorías reales en `prisma/seed.js`:** Computadoras y Monitores, Periféricos e Impresoras (mouse, teclado, etiquetadoras), Red/Wi-Fi y Puntos de Acceso (repetidores inalámbricos), Telefonía Interna y Extensiones, Sistema Operativo y Software (activación de Windows, HIS/HCE, PACS) y Cuentas y Accesos Clínicos.
+   - **Paquete de levantamiento académico SIG (`docs/Instrumentos_Levantamiento_SIG_MediTicket.docx`):** Documento Word profesional con 4 instrumentos listos para imprimir y aplicar (Entrevista Jefatura TI Sótano 3, Entrevista Técnicos Sótano 1, Encuesta con casillas/escala Likert para personal hospitalario y Bitácora piloto de campo para medir el cuello de botella).
+
 ### ⏳ Próximas Tareas en Roadmap:
 1. **Mejoras en el canal de correo:** Configurar transporte SMTP real opcional si se requiere salida a servidores de correo hospitalario además de la consola.

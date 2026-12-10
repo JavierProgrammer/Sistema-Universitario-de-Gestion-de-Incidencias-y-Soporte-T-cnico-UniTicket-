@@ -291,7 +291,7 @@ export default function NewTicketPage() {
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Ej: Sin conexión a Historia Clínica en Box de Urgencias 2, o Etiquetadora de Laboratorio trabada..."
+              placeholder="Ej: Monitor no enciende en UCI, Activación de Windows, Mouse/teclado dañado, Teléfono sin tono o Repetidor Wi-Fi sin señal..."
               className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
