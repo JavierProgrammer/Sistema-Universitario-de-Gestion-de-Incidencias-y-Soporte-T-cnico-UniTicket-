@@ -20,14 +20,14 @@ async function main() {
 
   const defaultHashedPassword = hashPassword('123');
 
-  // 1. Crear Usuarios de prueba hospitalarios
+  // 1. Crear Usuarios de prueba hospitalarios (2 áreas oficiales de TI: Sótano 3 Admin y Sótano 1 Soporte Técnico)
   const admin = await prisma.user.create({
     data: {
       name: 'Ing. Roberto Silva (Admin)',
       email: 'admin@hospital.org',
       password: defaultHashedPassword,
       role: 'ADMIN',
-      department: 'Jefatura de TI Hospitalaria',
+      department: 'Sótano 3 — Jefatura y Administración TI',
     },
   });
 
@@ -37,7 +37,7 @@ async function main() {
       email: 'carlos.tecnico@hospital.org',
       password: defaultHashedPassword,
       role: 'TECNICO',
-      department: 'Soporte Técnico y Computadoras',
+      department: 'Sótano 1 — Soporte Técnico TI',
     },
   });
 
@@ -47,7 +47,7 @@ async function main() {
       email: 'ana.tecnico@hospital.org',
       password: defaultHashedPassword,
       role: 'TECNICO',
-      department: 'Redes, Telecomunicaciones y Sistemas Clínicos',
+      department: 'Sótano 1 — Soporte Técnico TI',
     },
   });
 
@@ -71,13 +71,13 @@ async function main() {
     },
   });
 
-  // 2. Crear Categorías de Incidencias Informáticas Hospitalarias con Especialistas Asignados
+  // 2. Crear Categorías de Incidencias Informáticas Hospitalarias (atendidas equitativamente desde Sótano 1)
   const catHardware = await prisma.category.create({
     data: {
       name: 'Computadoras y Estaciones de Trabajo',
       description: 'Fallas físicas en PCs, monitores, teclados, laptops y estaciones de enfermería o consultorios',
       icon: 'Monitor',
-      defaultAssigneeId: tecnico1.id, // Carlos Mendoza - Especialista en Soporte Técnico y Computadoras
+      defaultAssigneeId: null,
     },
   });
 
@@ -86,7 +86,7 @@ async function main() {
       name: 'Redes y Conectividad Hospitalaria',
       description: 'Fallas de conexión Wi-Fi clínica, puntos de red en salas, VPN o enlace de telecomunicaciones',
       icon: 'Wifi',
-      defaultAssigneeId: tecnico2.id, // Ana Gómez - Especialista en Redes y Telecomunicaciones
+      defaultAssigneeId: null,
     },
   });
 
@@ -95,7 +95,7 @@ async function main() {
       name: 'Sistemas Clínicos y Software (HIS/HCE)',
       description: 'Errores en Historia Clínica Electrónica, sistema HIS, visor PACS o licencias de software',
       icon: 'Code2',
-      defaultAssigneeId: tecnico1.id, // Soporte Técnico / Aplicaciones
+      defaultAssigneeId: null,
     },
   });
 
@@ -104,7 +104,7 @@ async function main() {
       name: 'Cuentas y Accesos Clínicos',
       description: 'Restablecimiento de contraseñas, permisos en Historia Clínica Electrónica o correo hospitalario',
       icon: 'KeyRound',
-      defaultAssigneeId: tecnico2.id, // Redes y Sistemas Clínicos / Gestión de accesos
+      defaultAssigneeId: null,
     },
   });
 
@@ -113,7 +113,7 @@ async function main() {
       name: 'Impresoras, Etiquetadoras y Periféricos',
       description: 'Impresoras de recetas, etiquetadoras de brazaletes/laboratorio, lectores de código de barras y escáneres',
       icon: 'Printer',
-      defaultAssigneeId: tecnico1.id, // Soporte Técnico y Equipamiento
+      defaultAssigneeId: null,
     },
   });
 

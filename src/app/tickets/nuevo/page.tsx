@@ -145,25 +145,8 @@ export default function NewTicketPage() {
   };
 
   const selectedCategory = categories.find((c) => c.id === categoryId);
-  const suggestedSpecialist =
+  const suggestedTech =
     selectedCategory?.defaultAssignee ||
-    technicians.find((t) => {
-      const dept = (t.department || '').toLowerCase();
-      const cat = (selectedCategory?.name || '').toLowerCase();
-      if (cat.includes('red') || cat.includes('internet') || cat.includes('conectividad') || cat.includes('acceso'))
-        return dept.includes('red') || dept.includes('telecom');
-      if (
-        cat.includes('computadora') ||
-        cat.includes('estación') ||
-        cat.includes('estacion') ||
-        cat.includes('hardware') ||
-        cat.includes('equipo') ||
-        cat.includes('impresora') ||
-        cat.includes('etiquetadora')
-      )
-        return dept.includes('computadora') || dept.includes('hardware') || dept.includes('equipamiento') || dept.includes('soporte');
-      return false;
-    }) ||
     (technicians.length > 0 ? technicians[0] : null);
 
   return (
@@ -332,15 +315,15 @@ export default function NewTicketPage() {
                 ))}
               </select>
 
-              {/* Indicador reactivo del especialista sugerido */}
-              {suggestedSpecialist && (
+              {/* Indicador de equipo asignado en Sótano 1 */}
+              {suggestedTech && (
                 <div className="mt-2 p-2.5 rounded-lg bg-blue-50 border border-blue-100 flex items-start gap-2 text-[11px] text-blue-900 animate-in fade-in duration-200">
                   <Sparkles className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-semibold text-blue-800">Especialista de esta área: </span>
-                    <strong className="text-slate-900">{suggestedSpecialist.name}</strong>
+                    <span className="font-semibold text-blue-800">Próximo disponible en Sótano 1: </span>
+                    <strong className="text-slate-900">{suggestedTech.name}</strong>
                     <span className="text-blue-600 block sm:inline sm:ml-1">
-                      ({suggestedSpecialist.department || 'Soporte TI'})
+                      (Balanceo por menor carga)
                     </span>
                   </div>
                 </div>
@@ -369,7 +352,7 @@ export default function NewTicketPage() {
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                 <Bot className="w-4 h-4 text-blue-600" />
-                <span>Asignación de Técnico de Soporte</span>
+                <span>Asignación de Soporte Técnico (Sótano 1)</span>
               </label>
               {/* Botón rápido "Asignármelo a mí" para técnicos */}
               {isStaff && (
@@ -389,23 +372,23 @@ export default function NewTicketPage() {
               className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer font-medium"
             >
               <option value="">
-                🤖 Asignación Automática Inteligente{' '}
-                {suggestedSpecialist
-                  ? `(Especialista: ${suggestedSpecialist.name})`
-                  : '(Según categoría y menor carga de trabajo)'}
+                🤖 Balanceo Equitativo en Sótano 1{' '}
+                {suggestedTech
+                  ? `(Siguiente disponible: ${suggestedTech.name})`
+                  : '(Según menor carga de trabajo)'}
               </option>
               {technicians.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.name} — {t.department || 'Mesa de Ayuda TI'}
+                  {t.name} — {t.department || 'Sótano 1 — Soporte Técnico TI'}
                   {t.id === currentUser?.id ? ' (Tú)' : ''}
-                  {t.id === suggestedSpecialist?.id ? ' ★ Especialista' : ''}
+                  {t.id === suggestedTech?.id ? ' ★ Menor carga' : ''}
                 </option>
               ))}
             </select>
             <p className="text-[11px] text-slate-500 leading-relaxed">
               {isStaff
-                ? 'Por defecto el sistema asigna automáticamente al especialista según la categoría del problema (o por balanceo de carga). Puedes sobreescribir la asignación si lo prefieres.'
-                : 'Tu solicitud será canalizada y asignada de forma inmediata al especialista del área correspondiente para una rápida atención.'}
+                ? 'Todo el equipo de soporte comparte Sótano 1: por defecto el sistema asigna equitativamente al técnico con menos tickets activos, y cualquiera puede tomar el ticket si está libre.'
+                : 'Tu solicitud será derivada de inmediato al equipo de Soporte Técnico TI (Sótano 1), asignándose automáticamente al técnico con mayor disponibilidad.'}
             </p>
           </div>
 

@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   AlertCircle,
   HelpCircle,
+  Hand,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 
@@ -103,6 +104,23 @@ export default function KanbanPage() {
     }
   };
 
+  const handleTakeTicket = async (ticket: Ticket) => {
+    if (!currentUser) return;
+    try {
+      await fetch(`/api/tickets/${ticket.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          assignedToId: currentUser.id,
+          updatedByUserId: currentUser.id,
+        }),
+      });
+      fetchTickets();
+    } catch (err) {
+      console.error('Error al tomar ticket:', err);
+    }
+  };
+
   const filteredTickets = tickets.filter((t) => {
     if (!filterTech) return true;
     return t.assignedToId === filterTech;
@@ -154,10 +172,10 @@ export default function KanbanPage() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Tablero Kanban de Soporte
+            Tablero Kanban de Soporte — Sótano 1
           </h2>
           <p className="text-sm text-slate-500">
-            Flujo visual interactivo de incidencias técnicas en tiempo real
+            Flujo visual compartido del equipo de Soporte Técnico TI en tiempo real
           </p>
         </div>
 
@@ -253,8 +271,22 @@ export default function KanbanPage() {
                         </span>
                       </div>
 
-                      {/* Botones de navegación de estado */}
+                      {/* Botones de tomar ticket y navegación de estado */}
                       <div className="flex items-center gap-1">
+                        {currentUser &&
+                          ticket.assignedToId !== currentUser.id &&
+                          ticket.status !== 'RESUELTO' &&
+                          ticket.status !== 'CERRADO' && (
+                            <button
+                              type="button"
+                              onClick={() => handleTakeTicket(ticket)}
+                              title="Tomar este ticket (asignármelo)"
+                              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold transition cursor-pointer"
+                            >
+                              <Hand className="w-2.5 h-2.5" />
+                              <span>Tomar</span>
+                            </button>
+                          )}
                         {colIndex > 0 && (
                           <button
                             onClick={() =>

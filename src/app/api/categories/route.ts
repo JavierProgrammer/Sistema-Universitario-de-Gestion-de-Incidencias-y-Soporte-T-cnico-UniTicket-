@@ -16,7 +16,7 @@ export async function GET() {
       },
     });
 
-    // Obtener técnicos para enlazar especialista
+    // Obtener técnicos de Sótano 1 con su carga activa para balanceo equitativo
     const technicians = await prisma.user.findMany({
       where: { role: 'TECNICO' },
       select: {
@@ -25,36 +25,43 @@ export async function GET() {
         email: true,
         department: true,
         role: true,
+        ticketsAssigned: {
+          where: {
+            status: {
+              in: ['ABIERTO', 'ASIGNADO', 'EN_PROCESO', 'EN_ESPERA'],
+            },
+          },
+          select: { id: true },
+        },
+      },
+      orderBy: {
+        name: 'asc',
       },
     });
 
-    const enrichedCategories = categories.map((cat: any) => {
-      let specialist = null;
-      if (cat.defaultAssigneeId) {
-        specialist = technicians.find((t) => t.id === cat.defaultAssigneeId) || null;
-      }
-      if (!specialist) {
-        // Coincidencia inteligente por departamento
-        const catName = (cat.name || '').toLowerCase();
-        specialist =
-          technicians.find((t) => {
-            const dept = (t.department || '').toLowerCase();
-            if (catName.includes('red') || catName.includes('internet') || catName.includes('conectividad') || catName.includes('acceso')) {
-              return dept.includes('red') || dept.includes('telecom');
-            }
-            if (catName.includes('computadora') || catName.includes('estación') || catName.includes('estacion') || catName.includes('hardware') || catName.includes('equipo') || catName.includes('impresora') || catName.includes('etiquetadora')) {
-              return dept.includes('computadora') || dept.includes('hardware') || dept.includes('equipamiento') || dept.includes('soporte');
-            }
-            return false;
-          }) || (technicians.length > 0 ? technicians[0] : null);
-      }
+    const leastBusyTech =
+      technicians.length > 0
+        ? technicians.reduce((prev, curr) =>
+            curr.ticketsAssigned.length < prev.ticketsAssigned.length ? curr : prev
+          )
+        : null;
 
-      return {
-        ...cat,
-        defaultAssigneeId: cat.defaultAssigneeId || (specialist ? specialist.id : null),
-        defaultAssignee: specialist,
-      };
-    });
+    const suggestedAssignee = leastBusyTech
+      ? {
+          id: leastBusyTech.id,
+          name: leastBusyTech.name,
+          email: leastBusyTech.email,
+          department: leastBusyTech.department,
+          role: leastBusyTech.role,
+          activeTicketsCount: leastBusyTech.ticketsAssigned.length,
+        }
+      : null;
+
+    const enrichedCategories = categories.map((cat: any) => ({
+      ...cat,
+      defaultAssigneeId: suggestedAssignee ? suggestedAssignee.id : null,
+      defaultAssignee: suggestedAssignee,
+    }));
 
     return NextResponse.json(enrichedCategories);
   } catch (error) {
@@ -87,7 +94,7 @@ export async function PATCH(request: NextRequest) {
 
     return NextResponse.json(updatedCategory);
   } catch (error) {
-    console.error('Error al actualizar especialista de categoría:', error);
+    console.error('Error al actualizar categoría:', error);
     return NextResponse.json(
       { error: 'Error interno al actualizar categoría' },
       { status: 500 }

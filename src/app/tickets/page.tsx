@@ -11,6 +11,7 @@ import {
   RefreshCw,
   UserCheck,
   FolderClock,
+  Hand,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 
@@ -28,6 +29,29 @@ export default function TicketsListPage() {
 
   const { currentUser } = useAuth();
   const isClinicalUser = currentUser?.role === 'USUARIO';
+  const [takingTicketId, setTakingTicketId] = useState<string | null>(null);
+
+  const handleTakeTicket = async (ticket: Ticket) => {
+    if (!currentUser) return;
+    setTakingTicketId(ticket.id);
+    try {
+      const res = await fetch(`/api/tickets/${ticket.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          assignedToId: currentUser.id,
+          updatedByUserId: currentUser.id,
+        }),
+      });
+      if (res.ok) {
+        await loadData();
+      }
+    } catch (err) {
+      console.error('Error al tomar ticket:', err);
+    } finally {
+      setTakingTicketId(null);
+    }
+  };
 
   const loadData = async () => {
     setLoading(true);
@@ -111,7 +135,7 @@ export default function TicketsListPage() {
           <p className="text-sm text-slate-500">
             {isClinicalUser
               ? 'Consulta el estado y avance de las incidencias técnicas que has reportado'
-              : 'Control y asignación centralizada de incidencias tecnológicas hospitalarias'}
+              : 'Cola compartida de Soporte Técnico (Sótano 1) y supervisión TI (Sótano 3)'}
           </p>
         </div>
 
@@ -303,13 +327,31 @@ export default function TicketsListPage() {
                       })}
                     </td>
                     <td className="px-5 py-3.5 text-right">
-                      <Link
-                        href={`/tickets/${t.id}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 px-3 py-1.5 rounded-lg hover:bg-blue-100 transition"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>Ver</span>
-                      </Link>
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        {!isClinicalUser &&
+                          currentUser &&
+                          t.assignedToId !== currentUser.id &&
+                          t.status !== 'RESUELTO' &&
+                          t.status !== 'CERRADO' && (
+                            <button
+                              type="button"
+                              onClick={() => handleTakeTicket(t)}
+                              disabled={takingTicketId === t.id}
+                              title="Asignarte este ticket desde la cola compartida de Sótano 1"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg hover:bg-emerald-100 transition cursor-pointer disabled:opacity-50"
+                            >
+                              <Hand className="w-3.5 h-3.5" />
+                              <span>{takingTicketId === t.id ? '...' : 'Tomar'}</span>
+                            </button>
+                          )}
+                        <Link
+                          href={`/tickets/${t.id}`}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 px-3 py-1.5 rounded-lg hover:bg-blue-100 transition"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>Ver</span>
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 ))

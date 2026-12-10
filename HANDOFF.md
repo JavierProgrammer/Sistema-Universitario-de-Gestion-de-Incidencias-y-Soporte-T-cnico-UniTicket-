@@ -137,9 +137,9 @@ Todas las cuentas vienen preconfiguradas con la contraseña: **`123`**
 
 | Rol | Nombre | Correo Electrónico | Servicio / Área |
 |---|---|---|---|
-| **ADMIN** | Ing. Roberto Silva | `admin@hospital.org` | Jefatura de TI Hospitalaria |
-| **TECNICO** | Carlos Mendoza | `carlos.tecnico@hospital.org` | Soporte Técnico y Computadoras |
-| **TECNICO** | Ana Gómez | `ana.tecnico@hospital.org` | Redes, Telecomunicaciones y Sistemas Clínicos |
+| **ADMIN** | Ing. Roberto Silva | `admin@hospital.org` | Sótano 3 — Jefatura y Administración TI |
+| **TECNICO** | Carlos Mendoza | `carlos.tecnico@hospital.org` | Sótano 1 — Soporte Técnico TI |
+| **TECNICO** | Ana Gómez | `ana.tecnico@hospital.org` | Sótano 1 — Soporte Técnico TI |
 | **USUARIO** | Dra. María Torres | `maria.medica@hospital.org` | Urgencias y Triaje |
 | **USUARIO** | Lic. Javier Pérez | `javier.enfermeria@hospital.org` | Estación de Enfermería - UCI |
 
@@ -180,6 +180,12 @@ La aplicación estará disponible en `http://localhost:3000`.
    - **Blindaje de registro público (`/registro` y `POST /api/auth/register`):** El backend fuerza siempre `role: 'USUARIO'` (bloqueando auto-asignación de roles privilegiados) y el formulario utiliza un selector controlado de áreas hospitalarias (`src/lib/hospitalAreas.ts`) + opción *"Otra"*.
    - **Autorización exclusiva de `ADMIN` (`POST /api/users`, `PATCH /api/users/[id]` y `/usuarios`):** Solo un Administrador autenticado puede dar de alta nuevas cuentas con rol `TECNICO` / `ADMIN` / `USUARIO` o modificar el rol de usuarios existentes, con validación de sesión en backend.
    - **Claridad de categoría TI:** Renombrado de categoría a *"Computadoras y Estaciones de Trabajo"* para distinguir claramente el soporte de equipos informáticos del equipamiento biomédico.
+
+6. **Estructura Real de Ubicaciones TI (Sótano 3 y Sótano 1) + Balanceo Equitativo y Botón "Tomar ticket" (9 de Diciembre de 2026):**
+   - **Dos áreas oficiales del Departamento de TI (`src/lib/hospitalAreas.ts`):** `Sótano 3 — Jefatura y Administración TI` para `ADMIN` y `Sótano 1 — Soporte Técnico TI` como espacio compartido para todos los `TECNICO`.
+   - **Sincronización automática de ubicación:** Al crear o cambiar el rol de un usuario en `/usuarios` (`POST /api/users` y `PATCH /api/users/[id]`), la ubicación TI se asigna automáticamente a Sótano 3 o Sótano 1.
+   - **Balanceo equitativo en Sótano 1 (`POST /api/tickets` y `GET /api/categories`):** Los tickets nuevos sin asignación manual se derivan automáticamente al técnico de Sótano 1 con menor cantidad de tickets activos.
+   - **Botón rápido "Tomar ticket":** Disponible en `/tickets`, `/kanban` y `/tickets/[id]` para que cualquier técnico libre en Sótano 1 pueda auto-asignarse un caso en un solo clic.
 
 ### ⏳ Próximas Tareas en Roadmap:
 1. **Mejoras en el canal de correo:** Configurar transporte SMTP real opcional si se requiere salida a servidores de correo hospitalario además de la consola.

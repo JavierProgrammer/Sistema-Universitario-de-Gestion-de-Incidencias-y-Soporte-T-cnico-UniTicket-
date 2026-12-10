@@ -73,13 +73,20 @@ export async function POST(request: NextRequest) {
     const validRoles = ['ADMIN', 'TECNICO', 'USUARIO'];
     const assignedRole = validRoles.includes(role) ? role : 'USUARIO';
 
+    const defaultDepartmentByRole =
+      assignedRole === 'ADMIN'
+        ? 'Sótano 3 — Jefatura y Administración TI'
+        : assignedRole === 'TECNICO'
+        ? 'Sótano 1 — Soporte Técnico TI'
+        : 'Consulta Externa';
+
     const createdUser = await prisma.user.create({
       data: {
         name: name.trim(),
         email: cleanEmail,
         password: hashPassword(password),
         role: assignedRole,
-        department: department?.trim() || (assignedRole === 'USUARIO' ? 'Consulta Externa' : 'Soporte Técnico y Computadoras'),
+        department: department?.trim() || defaultDepartmentByRole,
       },
       select: {
         id: true,

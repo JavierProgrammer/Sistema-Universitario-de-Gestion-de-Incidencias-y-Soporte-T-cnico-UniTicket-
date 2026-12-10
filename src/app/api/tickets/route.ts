@@ -115,6 +115,7 @@ export async function POST(request: NextRequest) {
         : null;
 
     let autoAssignedTechName: string | null = null;
+    let autoAssignedActiveCount = 0;
     let isAutoAssigned = false;
 
     // =========================================================
@@ -140,7 +141,7 @@ export async function POST(request: NextRequest) {
     }
 
     // =========================================================
-    // 3. SI NO HAY TÉCNICO MANUAL, ASIGNAR AUTOMÁTICAMENTE
+    // 3. SI NO HAY TÉCNICO MANUAL, BALANCEO EQUITATIVO EN SÓTANO 1
     // =========================================================
 
     if (!finalAssignedToId) {
@@ -159,7 +160,7 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      // Buscar técnicos disponibles
+      // Buscar todos los técnicos de Soporte Técnico (Sótano 1) con su carga activa actual
       const technicians = await prisma.user.findMany({
         where: {
           role: 'TECNICO',
@@ -181,81 +182,13 @@ export async function POST(request: NextRequest) {
             },
           },
         },
+        orderBy: {
+          name: 'asc',
+        },
       });
 
-      // =======================================================
-      // 4. BUSCAR ESPECIALISTA SEGÚN DEPARTAMENTO
-      // =======================================================
-
-      const categoryName = category.name.toLowerCase();
-
-      let specialist = null;
-
-      specialist = technicians.find((technician) => {
-        const department = (technician.department || '').toLowerCase();
-
-        // Redes y Conectividad Hospitalaria
-        if (
-          categoryName.includes('red') ||
-          categoryName.includes('internet') ||
-          categoryName.includes('conectividad')
-        ) {
-          return (
-            department.includes('red') ||
-            department.includes('telecom')
-          );
-        }
-
-        // Computadoras, Hardware e Impresoras/Etiquetadoras
-        if (
-          categoryName.includes('computadora') ||
-          categoryName.includes('estación') ||
-          categoryName.includes('estacion') ||
-          categoryName.includes('hardware') ||
-          categoryName.includes('equipo') ||
-          categoryName.includes('impresora') ||
-          categoryName.includes('etiquetadora') ||
-          categoryName.includes('periférico')
-        ) {
-          return (
-            department.includes('computadora') ||
-            department.includes('hardware') ||
-            department.includes('equipamiento') ||
-            department.includes('soporte')
-          );
-        }
-
-        // Cuentas y accesos clínicos
-        if (
-          categoryName.includes('cuenta') ||
-          categoryName.includes('acceso')
-        ) {
-          return (
-            department.includes('red') ||
-            department.includes('telecom') ||
-            department.includes('sistemas clínicos') ||
-            department.includes('soporte')
-          );
-        }
-
-        return false;
-      });
-
-      // =======================================================
-      // 5. SI ENCUENTRA ESPECIALISTA, ASIGNARLO
-      // =======================================================
-
-      if (specialist) {
-        finalAssignedToId = specialist.id;
-        autoAssignedTechName = specialist.name;
-        isAutoAssigned = true;
-      }
-
-      // =======================================================
-      // 6. SI NO HAY ESPECIALISTA, BUSCAR TÉCNICO CON MENOR CARGA
-      // =======================================================
-
-      if (!finalAssignedToId && technicians.length > 0) {
+      // Asignar equitativamente al técnico de Sótano 1 con menor cantidad de tickets activos
+      if (technicians.length > 0) {
         const leastBusyTechnician = technicians.reduce(
           (previous, current) => {
             return current.ticketsAssigned.length <
@@ -267,6 +200,7 @@ export async function POST(request: NextRequest) {
 
         finalAssignedToId = leastBusyTechnician.id;
         autoAssignedTechName = leastBusyTechnician.name;
+        autoAssignedActiveCount = leastBusyTechnician.ticketsAssigned.length;
         isAutoAssigned = true;
       }
     }
@@ -328,7 +262,7 @@ export async function POST(request: NextRequest) {
         data: {
           ticketId: newTicket.id,
           userId: finalAssignedToId,
-          message: `🤖 Asignación automática: Incidencia derivada al especialista ${autoAssignedTechName} según la categoría "${newTicket.category?.name}".`,
+          message: `🤖 Balanceo equitativo (Sótano 1): Incidencia asignada automáticamente a ${autoAssignedTechName} por menor carga activa (${autoAssignedActiveCount} ticket${autoAssignedActiveCount === 1 ? '' : 's'} en curso). Cualquier técnico de Sótano 1 puede tomar el caso si se encuentra libre.`,
           isInternal: false,
         },
       });

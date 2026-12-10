@@ -49,6 +49,20 @@ export async function PATCH(
         return NextResponse.json({ error: 'Rol inválido' }, { status: 400 });
       }
       dataToUpdate.role = role;
+
+      // Sincronizar automáticamente la ubicación oficial de TI si no se especifica otra manualmente
+      if (typeof department !== 'string' || !department.trim()) {
+        if (role === 'ADMIN') {
+          dataToUpdate.department = 'Sótano 3 — Jefatura y Administración TI';
+        } else if (role === 'TECNICO') {
+          dataToUpdate.department = 'Sótano 1 — Soporte Técnico TI';
+        } else if (
+          targetUser.department?.includes('Sótano 1') ||
+          targetUser.department?.includes('Sótano 3')
+        ) {
+          dataToUpdate.department = 'Consulta Externa';
+        }
+      }
     }
 
     if (typeof department === 'string' && department.trim()) {

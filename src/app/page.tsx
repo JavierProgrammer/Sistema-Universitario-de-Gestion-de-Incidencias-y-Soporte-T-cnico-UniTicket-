@@ -332,7 +332,7 @@ export default function DashboardPage() {
             <div>
               <h5 className="text-sm font-bold text-slate-800">¿Tienes una urgencia tecnológica en tu servicio o consultorio?</h5>
               <p className="text-xs text-slate-500">
-                Consulta los contactos directos del personal técnico TI de guardia en la pestaña de canales de soporte.
+                El equipo de Soporte Técnico TI atiende desde <strong>Sótano 1</strong> (Jefatura TI en Sótano 3). Consulta los contactos directos en canales de soporte.
               </p>
             </div>
           </div>

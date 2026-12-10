@@ -259,7 +259,7 @@ export function TicketVoucher({ ticket }: TicketVoucherProps) {
                   {ticket.assignedTo?.name || 'Técnico Responsable TI'}
                 </p>
                 <p className="text-[10px] text-slate-500">
-                  MediTicket • Soporte TI Hospitalario
+                  MediTicket • Soporte Técnico TI (Sótano 1)
                 </p>
                 <p className="text-[10px] text-slate-400 mt-0.5">
                   Firma y Sello de Conformidad

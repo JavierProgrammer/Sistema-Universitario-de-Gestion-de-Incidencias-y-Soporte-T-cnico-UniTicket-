@@ -22,6 +22,7 @@ import {
   Eye,
   FileText,
   X,
+  Hand,
 } from 'lucide-react';
 import { TicketVoucher } from '@/components/TicketVoucher';
 
@@ -463,29 +464,43 @@ export default function TicketDetailPage() {
                 )}
               </div>
 
-              {/* A quién va dirigido (Asignación de Técnico) */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  A quién va dirigido (Técnico asignado):
+              {/* A quién va dirigido (Asignación de Técnico en Sótano 1) */}
+              <div className="space-y-2">
+                <label className="block text-xs font-semibold text-slate-600">
+                  Técnico a cargo (Soporte TI — Sótano 1):
                 </label>
                 {currentUser?.role === 'ADMIN' || currentUser?.role === 'TECNICO' ? (
-                  <select
-                    value={ticket.assignedToId || ''}
-                    onChange={(e) =>
-                      updateTicketField({ assignedToId: e.target.value || null })
-                    }
-                    className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer font-medium text-slate-800"
-                  >
-                    <option value="">Sin asignar (Pendiente de técnico)</option>
-                    {technicians.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name} ({t.department || 'TI'})
-                      </option>
-                    ))}
-                  </select>
+                  <>
+                    {ticket.assignedToId !== currentUser.id &&
+                      ticket.status !== 'RESUELTO' &&
+                      ticket.status !== 'CERRADO' && (
+                        <button
+                          type="button"
+                          onClick={() => updateTicketField({ assignedToId: currentUser.id })}
+                          className="w-full inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-3 rounded-lg shadow-sm transition cursor-pointer"
+                        >
+                          <Hand className="w-3.5 h-3.5" />
+                          <span>Tomar este ticket (Asignármelo)</span>
+                        </button>
+                      )}
+                    <select
+                      value={ticket.assignedToId || ''}
+                      onChange={(e) =>
+                        updateTicketField({ assignedToId: e.target.value || null })
+                      }
+                      className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer font-medium text-slate-800"
+                    >
+                      <option value="">Sin asignar (Cola de Sótano 1)</option>
+                      {technicians.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name} ({t.department || 'Sótano 1 — Soporte Técnico TI'})
+                        </option>
+                      ))}
+                    </select>
+                  </>
                 ) : (
                   <p className="text-xs font-medium text-slate-800">
-                    {ticket.assignedTo?.name || 'Aún sin técnico asignado'}
+                    {ticket.assignedTo?.name || 'En cola de Soporte Técnico (Sótano 1)'}
                   </p>
                 )}
               </div>

@@ -1,6 +1,8 @@
 /**
  * Catálogo controlado de áreas y servicios del hospital donde operan equipos informáticos,
- * más especialidades internas del Departamento de Tecnología (TI).
+ * y las dos ubicaciones oficiales del Departamento de Tecnología (TI):
+ * - Sótano 3: Jefatura y Administración de TI (ADMIN)
+ * - Sótano 1: Soporte Técnico TI (TECNICO — equipo compartido en una misma área)
  */
 
 export const HOSPITAL_AREAS = [
@@ -18,11 +20,12 @@ export const HOSPITAL_AREAS = [
   'Archivo Clínico / Registros Médicos',
 ] as const;
 
+export const IT_ADMIN_AREA = 'Sótano 3 — Jefatura y Administración TI';
+export const IT_SUPPORT_AREA = 'Sótano 1 — Soporte Técnico TI';
+
 export const IT_DEPARTMENTS = [
-  'Jefatura de TI Hospitalaria',
-  'Soporte Técnico y Computadoras',
-  'Redes y Telecomunicaciones',
-  'Sistemas Clínicos y Software TI',
+  IT_ADMIN_AREA,
+  IT_SUPPORT_AREA,
 ] as const;
 
 export const OTHER_AREA_VALUE = '__OTRA__';
